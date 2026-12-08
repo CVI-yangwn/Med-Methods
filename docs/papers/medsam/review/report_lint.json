@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "script": "lint_report.py",
+  "report": "DeepPaperNote_output/医学方法/Segment_Anything_in_Medical_Images/reading_report.md",
+  "mode": "report",
+  "report_sha256": "bcf5315459f9a7d86e237fc944c86505e0c577287c11e61d8136c05f9ea9bc6b",
+  "number_exceptions": {
+    "10.1038": "DOI 前缀来自 arXiv/出版社元数据，arXiv 版 PDF 正文不打印 DOI。",
+    "44824": "DOI 后缀片段，来自元数据，PDF 正文不含。",
+    "024": "DOI 中的年份片段，来自元数据，PDF 正文不含。",
+    "654": "Nature Communications 文章号，来自元数据 venue 字段，arXiv 版 PDF 正文不含。"
+  },
+  "section_count": 10,
+  "unmatched_numbers": [],
+  "issues": [],
+  "long_paragraphs": [],
+  "passes_concision": true,
+  "passes_structure": true,
+  "passes_number_grounding": true
+}

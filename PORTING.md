@@ -148,3 +148,44 @@ python3 tools/build_site.py
 - **`agents/openai.yaml`** 是给 Codex CLI 用的清单，DSH 完全忽略它；留着无害，删掉也不影响。
 - **`.dsh/skills` 依赖 `.git` 定位仓库根**：如果哪天把 `.git` 删了，只有在仓库根目录开会话才能找到 skill。
 - **两轮流程都是必做项**：第 2 轮（Insight Pass + 叙事改写 + 数字复核 + 报告 + 重新打分）不是可选润色，跳过会让 `render_html.py --strict` 直接拒绝渲染。
+
+## 11. 跑通一篇之后发现的问题
+
+下面这些是拿 MedSAM（arXiv 2304.12306）完整走完 20 步后暴露出来的。**它们不是 DeepSeek Harness 带来的**——在 Claude Code 下同样存在，只是 Claude Code 有大量隐式约定兜底，换个宿主就更容易踩到。按严重程度排：
+
+### 11.1 `fetch_pdf.py` 依赖一个没写进流程的阶段（会卡死第 4 步）
+
+`SKILL.md` 第 4 步只说「用 `fetch_pdf.py --reference` 取 PDF」，但脚本硬性要求 `--identity`，报错为 `fetch_pdf.py requires an accepted --identity artifact.`。产出它的 `scripts/build_identity_contract.py` **既不在 20 步里，也不在 Scripts 清单里**。照 SKILL 字面执行，一个没有先验知识的 agent 在第 4 步就断了。
+
+### 11.2 `plan_figures.py` 缺参数时静默返回空计划（假成功）
+
+只传 `--input source_manifest.json --assets assets.json` 时，它 exit 0 并输出 `"figures": []`。真正缺的是 `extract_evidence.py` 产出的证据包——这个步骤 SKILL 也没写进流程。**一个必做阶段静默成功返回空**，比直接报错危险得多。
+
+### 11.3 两份参考文档互相矛盾，且 lint 偏向判错
+
+`references/narrative-style.md` 要求论文沉默时写「论文未报告」；但 `lint_note.py` 的 `HONEST_MISSING_TOKENS` 包含「未报告 / 没有报告 / 未提供 / 论文未给出」，只要附近同时出现依据词（作者/正文/表格）和影响词（影响/限制/不能/无法），就判 `section_honest_missing_not_allowed`。更糟的是「关键结果」在 `inspect_substantive_content` 里名义上豁免，下面另一个 `key_results_honest_missing_not_allowed` 分支照样触发。
+
+结果：**越诚实地写「论文没给」越容易失败**，实测必须改写成「论文未说明 / 原文没有 / 未列出」。这是对「如实标注空白」这条核心主张最不利的一处设计缺陷。
+
+### 11.4 步骤 15/16 没有任何脚本或产物契约
+
+`final_quality_review` 和 `final_readability_review` 被要求在最终报告里给出结果，但没有脚本、没有输出路径、没有 schema。本次自建了 `final_quality_review.json` / `final_readability_review.json` 让结论可审计，但这意味着**这两个阶段无法被机器验证**，只能靠模型自述。
+
+### 11.5 workspace 模式下 `--preflight` 不可用
+
+`write_obsidian_note.py --preflight` 在 workspace 模式直接退出：`--preflight requires Obsidian save mode`。SKILL 第 6 步虽然限定了 Obsidian，但「用 workspace 模式」的仓库不能照抄这一步；`--subdir` 只能在 Formal Save 时生效。
+
+### 11.6 其他零碎
+
+- `record_round.py --stage baseline` 拿 `save_log.jsonl` 的**第一条**记录比对，任何 re-save（哪怕是 lint 修复）都会让 round 1 无法补录。
+- 图位占位状态文案有隐藏正则：「未找到 / 缺少 / asset_candidate_missing」若出现在「物化 / 复制 / 写入」50 字符内会报错；`visual_defect` 的说明又必须包含「只拿到 / 混入 / 质量门」这类词。模板里都没写。
+- zh-CN 下 `论文原图编号：` 的斜体 caption 必须是图片的**紧邻下一行**，中间空一行就过不了 `inserted_figure_missing_caption`。
+- `lint_report.py --mode note` 按笔记所在目录解析 `images/`，在输出目录之外跑会误报 `image_missing`。
+
+### 建议的修法（按性价比）
+
+1. 把 `build_identity_contract` 和 `extract_evidence` 补进 SKILL 的步骤序列（改文档即可，不用改代码）；
+2. 给 `plan_figures.py` 加一条：`--evidence` 缺失时直接非零退出，而不是返回空；
+3. 统一 `narrative-style.md` 与 `lint_note.py` 的措辞（要么放开「未报告」，要么把文档改成「未说明」）。
+
+这三条改完，换成任何宿主都能稳定跑通，跟 DSH 无关。

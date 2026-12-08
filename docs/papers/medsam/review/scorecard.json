@@ -1,0 +1,72 @@
+{
+  "kind": "model_self_review",
+  "rubric": "references/report-scorecard.md",
+  "rounds": [
+    {
+      "round": 1,
+      "stage": "baseline",
+      "note_sha256": "5004322b5b31882fbf10e5f3c5db7a817bc3aad9cc4a43aaa35a46dc58c83ee1",
+      "note_snapshot": "review_rounds/round1_Segment_Anything_in_Medical_Images.md",
+      "report_sha256": "",
+      "report_snapshot": "",
+      "changed_since_previous": false,
+      "hard_gates": {
+        "H1": "pass",
+        "H2": "pass",
+        "H3": "pass",
+        "H4": "pass"
+      },
+      "dimensions": {
+        "D1": 9,
+        "D2": 9,
+        "D3": 9,
+        "D4": 8,
+        "D5": 8,
+        "D6": 8,
+        "D7": 8,
+        "D8": 8,
+        "D9": 6
+      },
+      "overall": 8.3,
+      "verdict": "第一轮按原始流程保存的笔记评分：证据链完整（问题→数据→方法→内部/外部结果→规模与效率→局限），关键数字与超参数齐全，机制流程可复述。扣分集中在叙事：多数小节以陈述句开头而非读者会问的问题，小节之间缺少承接，部分数字后没有紧跟“所以呢”；三条核心主张的最强替代解释尚未被单独检验；论文未说明的空白只列出四条，尚未系统化。",
+      "fixes": [
+        "重写各节开头，使每节先给出该节要回答的疑问或张力",
+        "为关键数字补上“所以呢”，尤其是 87.8%、90.1%、82.37% 三处",
+        "在小节之间加入带因果的承接句，而不是只做宣告",
+        "执行 Insight Pass 三轮，列出知识要点、细节问答与对每条核心主张的反驳检验",
+        "把 detail-question 轮产生的 not_stated 空白全部写入笔记并标注论文未说明",
+        "把强度区间写法统一为 [0, 255] 以对齐原文",
+        "撰写 reading_report.md 并渲染 HTML 页面"
+      ]
+    },
+    {
+      "round": 2,
+      "stage": "narrative_review",
+      "note_sha256": "5590bfbc133280e7d293a95bf81ca431eccdcdfecef8876051d303016df542a8",
+      "note_snapshot": "review_rounds/round2_Segment_Anything_in_Medical_Images.md",
+      "report_sha256": "bcf5315459f9a7d86e237fc944c86505e0c577287c11e61d8136c05f9ea9bc6b",
+      "report_snapshot": "review_rounds/round2_reading_report.md",
+      "changed_since_previous": true,
+      "hard_gates": {
+        "H1": "pass",
+        "H2": "pass",
+        "H3": "pass",
+        "H4": "pass"
+      },
+      "dimensions": {
+        "D1": 9,
+        "D2": 9,
+        "D3": 9,
+        "D4": 9,
+        "D5": 8,
+        "D6": 9,
+        "D7": 8,
+        "D8": 9,
+        "D9": 9
+      },
+      "overall": 8.9,
+      "verdict": "第二轮在 Insight Pass（9 个知识要点、15 条细节追问、4 条反向检验）之后重写：各节先给该节要回答的疑问与张力，关键数字后补“所以呢”，小节之间加带因果的承接；新增对“专家模型被削弱”与“外部验证仍共享公开分布”两条最强替代解释的检验，并把 7 条论文未说明的空白写入局限。仍有两项不可修复的限制：Fig 2、Fig 5 与 Fig 3c 的裁切不可用，只能保留占位符；外部验证与临床获益的证据边界受原文设计所限，无法在笔记层面补齐。D5 与 D7 未给满分：与各替代方案的“新在哪里”部分依赖原文未做的同预算对照；两个占位图集中在深度分析，未回到其内容最相关的章节。",
+      "fixes": []
+    }
+  ]
+}

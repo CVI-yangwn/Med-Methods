@@ -1,0 +1,6 @@
+{
+  "10.1038": "DOI 前缀来自 arXiv/出版社元数据，arXiv 版 PDF 正文不打印 DOI。",
+  "44824": "DOI 后缀片段，来自元数据，PDF 正文不含。",
+  "024": "DOI 中的年份片段，来自元数据，PDF 正文不含。",
+  "654": "Nature Communications 文章号，来自元数据 venue 字段，arXiv 版 PDF 正文不含。"
+}

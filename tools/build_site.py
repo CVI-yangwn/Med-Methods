@@ -26,6 +26,12 @@ GH = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path 
 #   note  the note directory prefix under DeepPaperNote_output/医学方法/,
 #         used by tools/publish_paper.py; None = no reading yet
 CATALOG = [
+    {'name': 'MedSAM', 'year': 2024, 'venue': 'Nature Communications',
+     'paper': 'https://doi.org/10.1038/s41467-024-44824-z',
+     'code': 'https://github.com/bowang-lab/MedSAM',
+     'task': '通用医学图像分割（框提示）',
+     'idea': '在 157 万个医学图像-掩码对上微调 SAM，单个模型覆盖 10 种模态',
+     'slug': 'medsam', 'note': 'Segment_Anything_in_Medical_Images'},
 ]
 
 TITLE = "Med-Methods"
@@ -153,7 +159,7 @@ def readme_tables() -> str:
     head = "### 全部方法\n\n"
     if not CATALOG:
         return head + "_还没有入库论文。在 `tools/build_site.py` 的 `CATALOG` 里加一条即可。_\n\n"
-    out = "| 方法 | 年份 | 论文 | 领域 | 代码 | 任务 | 核心思路 | 精读 |\n| :-- | :--: | :--: | :--: | :--: | :-- | :-- | :--: |\n"
+    out = "| 方法 | 年份 | 发表 | 论文 | 代码 | 任务 | 核心思路 | 精读 |\n| :-- | :--: | :--: | :--: | :--: | :-- | :-- | :--: |\n"
     for i in CATALOG:
         done = f"[✅]({PAGES}{i['slug']}/)" if i["note"] else "⏳"
         out += (f"| {i['name']} | {i['year']} | {md_paper(i['paper'])} | {i['venue']} | "

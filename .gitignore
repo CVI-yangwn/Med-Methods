@@ -3,4 +3,7 @@ __pycache__/
 
 # skill working output; published copies live in docs/papers/
 DeepPaperNote_output/
+
+# skill scratch trees (intermediate pipeline artifacts: PDF, page previews, evidence)
+.dsh_run/
 tmp/
