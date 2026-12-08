@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "script": "lint_report.py",
+  "report": "DeepPaperNote_output/医学方法/Decompose_and_Describe_Narrowing_the_Diagnosis_to_Report_Gap_in_3D_CT_Report_Generation/reading_report.md",
+  "mode": "report",
+  "report_sha256": "3c214f9f21e753825ecc58ba10df2ed9864d6ae3990c236c503b4381f69deba6",
+  "number_exceptions": {
+    "23.1": "派生数：标准视觉语言模型上诊断分解把宏平均 F1 从 15.9 拉到 39.0，39.0-15.9=23.1，原文未直接给出该差值。"
+  },
+  "section_count": 9,
+  "unmatched_numbers": [],
+  "issues": [],
+  "long_paragraphs": [],
+  "passes_concision": true,
+  "passes_structure": true,
+  "passes_number_grounding": true
+}

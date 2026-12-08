@@ -1,0 +1,72 @@
+{
+  "kind": "model_self_review",
+  "rubric": "references/report-scorecard.md",
+  "rounds": [
+    {
+      "round": 1,
+      "stage": "baseline",
+      "note_sha256": "590e85105073cbf8000a101620f04975e0513928b8327e4ad4085bc462f87b5e",
+      "note_snapshot": "review_rounds/round1_Decompose_and_Describe_Narrowing_the_Diagnosis_to_Report_Gap_in_3D_CT_Report_Generation.md",
+      "report_sha256": "",
+      "report_snapshot": "",
+      "changed_since_previous": false,
+      "hard_gates": {
+        "H1": "pass",
+        "H2": "pass",
+        "H3": "pass",
+        "H4": "pass"
+      },
+      "dimensions": {
+        "D1": 9,
+        "D2": 9,
+        "D3": 9,
+        "D4": 9,
+        "D5": 8,
+        "D6": 8,
+        "D7": 7,
+        "D8": 8,
+        "D9": 6
+      },
+      "overall": 8.4,
+      "verdict": "第一轮按原始流程保存的笔记：证据链完整（落差测量→数据与本体→三级分解→主结果→机制→边界），关键数字与超参齐全，机制流程可复述。扣分集中在叙事与导航：多数小节以陈述句开头而不是读者会问的疑问，小节之间缺少因果承接，部分数字后没有紧跟所以呢；章节未编号；对替代路线新在哪里的描述部分依赖作者自述；对落差强度的检验只写了两条，没有把常数基线与打乱图像升格为独立结论。",
+      "fixes": [
+        "执行 Insight Pass 三轮：知识要点、细节追问、对四条核心主张的最强替代解释检验",
+        "把细节追问里的 not_stated 空白逐条写入局限并标注论文未说明",
+        "重写各节开头，使每节先给出该节要回答的疑问或张力",
+        "为 52.1、39.4、14.4 三处关键数字补所以呢",
+        "在小节之间加入带因果的承接句，替换宣告式过渡",
+        "把常数基线与打乱图像两条对照的结论提到与主结果同级",
+        "统一全篇为论文未说明措辞"
+      ]
+    },
+    {
+      "round": 2,
+      "stage": "narrative_review",
+      "note_sha256": "3f056e8ccffdfa48556141494c4e1c01f99d13df5940fe6d744b0d597bb4b2fa",
+      "note_snapshot": "review_rounds/round2_Decompose_and_Describe_Narrowing_the_Diagnosis_to_Report_Gap_in_3D_CT_Report_Generation.md",
+      "report_sha256": "3c214f9f21e753825ecc58ba10df2ed9864d6ae3990c236c503b4381f69deba6",
+      "report_snapshot": "review_rounds/round2_reading_report.md",
+      "changed_since_previous": true,
+      "hard_gates": {
+        "H1": "pass",
+        "H2": "pass",
+        "H3": "pass",
+        "H4": "pass"
+      },
+      "dimensions": {
+        "D1": 9,
+        "D2": 9,
+        "D3": 9,
+        "D4": 9,
+        "D5": 9,
+        "D6": 9,
+        "D7": 8,
+        "D8": 9,
+        "D9": 9
+      },
+      "overall": 9.0,
+      "verdict": "第二轮在 Insight Pass（11 个知识要点、15 条细节追问、4 条反向检验）之后重写：把常数基线与打乱图像两条对照升格为独立小节并给出逐模型分解，新增词表对齐这一替代解释与两条缺失对照，补入器官分割分支带来的混淆，把七条论文未说明的空白写进局限，各节改为先给疑问再给证据并加因果承接。评分后仍发现三处结构空缺（数据、方法、我的笔记三节缺少节首疑问），已补齐并重新过 lint 与保存。仍有不可修复的限制：单次训练且无方差、问答侧为未微调的官方检查点、腹部数据缺少前作同表对照、三个临床指标未领先，这些是原文设计所限，笔记层面无法补齐；三个临床指标落后的机制解释目前只是可检验推断。D7 未给满分是因为笔记沿用固定中文节名、无法像网页那样编号，只能靠小节顺序与承接导航。",
+      "fixes": []
+    }
+  ]
+}

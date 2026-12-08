@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Decompose and Describe: Narrowing the Diagnosis-to-Report Gap in 3D CT Report Generation</title>
+<style>
+:root{--bg:#f7f7fb;--bg2:#fff;--card:#fff;--bd:#e3e3ef;--tx:#1d1d2b;--tx2:#4a4a63;--mut:#7a7a93;
+--ac:#5b5bd6;--ac2:#c04fa8;--ok:#1f9d63;--warn:#d98a00;--bad:#d64545;--hl:#eef0ff;--dt:#e9f7f1;
+--grad:linear-gradient(135deg,#5b5bd6,#8b5cf6,#c04fa8);--r:14px}
+[data-theme=dark]{--bg:#0b0b12;--bg2:#12121c;--card:#14141f;--bd:#262640;--tx:#f1f1fb;--tx2:#c4c4dc;--mut:#8a8aa8;
+--ac:#8b93ff;--ac2:#f472b6;--ok:#34d399;--warn:#fbbf24;--bad:#ff7b7b;--hl:#1a1b3a;--dt:#102a22}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.85}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;height:54px;display:flex;align-items:center;gap:20px;padding:0 22px;
+background:color-mix(in srgb,var(--bg2) 90%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);overflow-x:auto}
+.nav b{background:var(--grad);-webkit-background-clip:text;color:transparent;white-space:nowrap}
+.nav a{color:var(--mut);font-size:.85em;text-decoration:none;white-space:nowrap;padding:4px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a.on{color:var(--ac);border-color:var(--ac)}
+.nav .sp{flex:1}
+.nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx2);border-radius:999px;padding:3px 12px;cursor:pointer;font-size:.8em}
+section.blk{padding:84px 0 24px}
+h2.sec{font-size:1.6em;font-weight:800;background:var(--grad);-webkit-background-clip:text;color:transparent;margin-bottom:6px}
+.desc{color:var(--mut);font-size:.9em;margin-bottom:22px}
+.hero h1{font-size:2.1em;line-height:1.3;font-weight:900;margin-bottom:6px}
+.hero .sub{font-size:1.05em;color:var(--tx2);margin-bottom:14px}
+.meta{color:var(--mut);font-size:.88em;margin-bottom:10px}
+.chip{display:inline-block;background:var(--grad);color:#fff;border-radius:999px;padding:3px 14px;font-size:.8em;font-weight:600;margin-right:8px}
+.tag{display:inline-block;border:1px solid var(--bd);background:var(--card);color:var(--tx2);border-radius:999px;padding:2px 11px;font-size:.78em;margin:3px 5px 3px 0}
+.one{font-size:1.12em;margin:18px 0;padding:16px 20px;border-left:4px solid var(--ac);background:var(--hl);border-radius:0 var(--r) var(--r) 0}
+.score{display:inline-flex;align-items:baseline;gap:8px;border:1px solid var(--bd);background:var(--card);border-radius:var(--r);padding:10px 18px;margin-top:6px}
+.score .v{font-size:1.9em;font-weight:900;color:var(--ac)}.score .l{color:var(--mut);font-size:.82em}
+a.src{color:var(--ac);text-decoration:none;font-size:.9em;margin-left:6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:26px 28px;margin-bottom:24px}
+.card h3{font-size:1.2em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;font-size:.85em;flex:none}
+.card p{margin:10px 0;color:var(--tx2)}.card strong{color:var(--tx)}
+.card ul,.card ol{margin:10px 0 10px 1.4em;color:var(--tx2)}.card li{margin:4px 0}
+.card h4,.card h5{margin:16px 0 6px;font-size:1.02em}
+.card blockquote{border-left:3px solid var(--bd);padding:4px 14px;color:var(--mut);margin:10px 0}
+code{background:var(--hl);border-radius:5px;padding:1px 6px;font-size:.9em;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--hl);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.math{overflow-x:auto;margin:12px 0;text-align:center}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:.88em}
+th,td{border:1px solid var(--bd);padding:6px 10px;text-align:left}th{background:var(--hl);color:var(--tx)}
+.fig{margin:16px 0;text-align:center}.fig img{max-width:100%;border:1px solid var(--bd);border-radius:10px;cursor:zoom-in;background:#fff}
+.fig figcaption{color:var(--mut);font-size:.82em;margin-top:6px}
+.ph{border:1px dashed var(--bd);border-radius:10px;padding:10px 14px;color:var(--mut);font-size:.88em;margin:12px 0}
+.strip{margin-top:14px;padding:10px 14px;border-radius:10px;font-size:.88em;line-height:1.7}
+.strip.h{background:var(--hl)}.strip.d{background:var(--dt)}
+.strip .t{font-weight:700;margin-right:6px}.strip .i{display:inline-block;margin:2px 10px 2px 0}
+.strip.h .i::before{content:"\2022 ";color:var(--ac)}.strip.d .i::before{content:"\2022 ";color:var(--ok)}
+.take{display:grid;gap:10px}.take div{background:var(--hl);border-radius:10px;padding:10px 16px;color:var(--tx2)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.box{border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;background:var(--card)}
+.box h4{margin-bottom:8px}.box.ok h4{color:var(--ok)}.box.bad h4{color:var(--bad)}.box.q h4{color:var(--warn)}
+.box ul{margin-left:1.2em;color:var(--tx2);font-size:.92em}.box li{margin:6px 0}
+.round{border:1px solid var(--bd);border-radius:var(--r);padding:14px 18px;background:var(--card);margin-bottom:12px}
+.round .h{display:flex;justify-content:space-between;font-weight:700}.round .s{color:var(--ac)}
+.round p{color:var(--tx2);font-size:.9em;margin-top:6px}.gates{font-size:.8em;color:var(--mut);margin-top:6px}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:8px;font-size:.8em;color:var(--mut)}
+.dims b{color:var(--tx)}
+.note{color:var(--mut);font-size:.82em;margin-top:8px}
+footer{text-align:center;color:var(--mut);font-size:.82em;padding:40px 0 60px}
+#lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:99;align-items:center;justify-content:center;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:92vh;background:#fff;border-radius:8px}
+@media(max-width:640px){.hero h1{font-size:1.5em}.card{padding:18px}}
+@media print{.nav,#lb{display:none}section.blk{padding-top:20px}}
+</style></head><body>
+<nav class="nav"><b>图文解读</b><a href="#overview">概览</a><a href="#content">正文</a><a href="#takeaways">核心收获</a><a href="#analysis">批判分析</a><a href="#history">自查记录</a><span class="sp"></span><button id="tg" type="button"></button></nav>
+<div class="wrap">
+<section class="blk hero" id="overview"><h1>问得出、写不出：用三级分解补上 3D CT 报告的诊断落差</h1>
+<div class="sub">Decompose and Describe: Narrowing the Diagnosis-to-Report Gap in 3D CT Report Generation</div>
+<div class="meta">Zhisong Wang、Wanxing Chang、Weiwei Cao、Fenghe Tang、Bowen Shi、Ruifeng Yuan、Yong Xia、Jianpeng Zhang（阿里巴巴 DAMO Academy、Hupan Lab、宁波市第二医院、西北工业大学） | arXiv:2611.30458（2026-11-23 提交，预印本）</div>
+<div><span class="chip">AI 方法</span><span class="tag">3D CT 报告生成</span><span class="tag">医学视觉语言模型</span><span class="tag">任务分解</span><span class="tag">诊断评测</span></div>
+<div class="one">作者先在五个医学视觉语言模型上量出「诊断问答比自由报告更强」的落差，再用诊断前置与区域分解把报告级诊断宏平均 F1 推到胸部数据的 52.1%，并诚实报告区域视觉分解在现成模型上无效。</div>
+<div><span class="tag">数字核对 全部在原文中找到</span><span class="tag">结构检查 通过</span><span class="tag">细节追问 15 条，其中 7 条论文未说明</span><span class="tag">反向检验 4 条</span></div>
+<div><div class="score"><span class="v">9.0</span><span class="l">/ 10 · 模型自评 · 2 轮</span></div><a class="src" href="https://arxiv.org/abs/2611.30458" target="_blank" rel="noopener">查看原文</a><a class="src" href="https://github.com/CVI-yangwn/Med-Methods/blob/main/docs/papers/decad/note.md">精读笔记（Markdown）</a></div></section>
+<section class="blk" id="content"><h2 class="sec">图文解读</h2><div class="desc">9 个主题板块，按论文的论证顺序展开</div><div class="card" id="s1"><h3><span class="num">1</span>背景与动机</h3><p>自动写放射科报告的价值很直接：把放射科医生从重复叙述里解放出来。难点也很直接：报告必须写对「哪些异常存在」，而不仅仅是写得像报告。</p>
+<p>近年一批医学视觉语言模型在图像理解基准上分数越来越高，但它们的报告仍然会漏掉本该写进去的发现。作者想追问的正是这一点：这些模型到底是看不出来，还是没有被要求写出来？</p>
+<p>这个区分决定了改进方向。若是看不出来，该换更大的底座、更多的数据；若是没被要求写出来，该改的是任务的组织方式，成本低一个量级。论文站在后一边，并给出了检验它的方式。</p><div class="strip h"><span class="t">亮点</span><span class="i">论文把一个模糊的抱怨改写成可测量的任务差异，这是它最有价值的部分。</span><span class="i">落差的测量方式是同批 CT、同一套疾病标签、同一套指标，只换任务形式。</span></div></div><div class="card" id="s2"><h3><span class="num">2</span>核心观点速览</h3><p>一句话版本：医学视觉语言模型的诊断能力在自由报告里被抑制，把诊断显式前置并按解剖区域拆任务，能在不改架构的前提下把报告级诊断指标显著推高。</p>
+<p>三个动作依次是：先让模型列出阳性发现（诊断级），再按解剖区域分别诊断与描述（文本级），最后把每个区域任务可见的视觉词元限制在本区域（视觉级）。前两级只改监督信号，第三级才改输入。</p>
+<p>代价与边界也写在同一篇里：区域视觉分解在五个现成模型上几乎无效，只在区域级图文对齐的编码器上有明显收益；三个临床指标都没有超过最好前作；腹部数据上的当前最优没有同表对照。</p><div class="strip d"><span class="t">数据</span><span class="i">五个模型上的问答与报告宏平均 F1 差值为 13.6、6.9、17.5、25.0、15.1 个点。</span><span class="i">完整方法在胸部数据上为 52.1% 宏平均 F1，比最强前作高 10.3 个点。</span></div></div><div class="card" id="s3"><h3><span class="num">3</span>怎么量出落差</h3><p>测量协议是全文的地基。作者固定三件事：同一批 CT 研究、同一套 18 类胸部疾病标签、同一套指标。只改一件事：任务形式。</p>
+<p>一次是逐病种提问，「看这些 CT 切片，是否存在某疾病，回答是或否」。一次是让它自由写一份完整报告。两次的预测都要变成疾病标签，才能与参考标签比对。</p>
+<p>问答的标签就是那个是或否。报告的标签要用分类器从生成文本里抽出来：胸部数据用 RadBERT，腹部数据用自训练的 ModernBERT。作者报告了这两个抽取器的验证结果，胸部 F1 为 98.1%，腹部宏平均 F1 为 95.3%。</p>
+<p>这一步是理解全文的关键。<strong>报告级诊断指标不是人读出来的，是抽出来的。</strong> 抽取器对规范化疾病名更敏感，而后面提出的方法恰好训练模型先输出疾病清单，这个同向性必须在读结果时一直记着。</p></div><div class="card" id="s4"><h3><span class="num">4</span>三级分解怎么工作</h3><p>第一级最简单：让模型先写一段诊断评估，再写报告。训练时评估的目标由参考报告里的阳性发现构成，格式是标准化疾病名列表；推理时评估由模型自己生成，不注入外部标签。</p>
+<p>第二级把整份报告拆成按解剖区域组织的子任务。胸部数据分四个区域（肺、心、主动脉与纵隔、食管），腹部数据分十五个区域。每个区域先出诊断、再出描述，视觉输入仍是整卷。</p>
+<p>第三级不改文本目标，只把语言模型可见的视觉词元限制到当前区域。这一级是唯一动输入的，也是唯一在其他模型上失效的。</p>
+<p>为了让三级分解能在没有医学问答预训练的模型上被检验，作者另搭了一个标准模型：3D ResNet-18 编码器加 Qwen3-4B。编码器先用区域级图文对比学习预训练，每个区域聚成 32 个词元，冻结后再训投影层与语言模型。</p>
+<figure class="fig"><img src="images/page_005_fig_figure_2_review.png" alt="Figure 2" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Fig 2。① 诊断分解先生成评估；② 加区域文本分解后按区域依次诊断再描述；③ 加区域视觉分解后每个任务只看到本区域词元。</figcaption></figure><div class="strip h"><span class="t">亮点</span><span class="i">三级分解的顺序是「先改文本、再改视觉」，这个顺序让两级贡献可以被分开归因。</span><span class="i">只有第三级动了输入，因此它的失败可以直接归因于视觉表示，而不是文本任务设计。</span></div></div><div class="card" id="s5"><h3><span class="num">5</span>结果说了什么</h3><p>主结果分四块。</p>
+<p>第一块是落差本身：五个模型的问答分数都高于自由报告，HuluMed-7B 从 46.3% 掉到 21.3%，召回从 87.2% 掉到 15.4%。</p>
+<p>第二块是补救的天花板：用同一批数据做直接微调（报告适配），Lingshu 从 7.1% 涨到 21.5%，HuluMed 从 21.3% 涨到 37.7%，但五个模型仍全部低于自己的问答分数，HuluMed 还差 8.6 个点。</p>
+<p>第三块是分解的收益：加诊断分解后，五个模型的宏平均 F1 分别提高 13.0、12.5、9.3、7.3、5.0 个点；再加区域文本分解，再提高 5.9、1.9、2.6、6.4、3.6 个点；再加区域视觉分解，变化只有负 0.9 到正 0.6 个点。</p>
+<p>第四块是与前作对比：完整方法的宏平均 F1 为 52.1%、精度 55.6%、召回 54.2%，文本指标也最高，METEOR 26.3、BLEU-4 27.1。</p>
+<div class="tbl"><table><thead><tr><th>设置</th><th>CT-CHAT</th><th>MedGemma</th><th>Lingshu</th><th>HuluMed</th><th>RadSight</th></tr></thead><tbody><tr><td>诊断问答</td><td>31.4</td><td>20.6</td><td>24.6</td><td>46.3</td><td>49.7</td></tr><tr><td>直接报告</td><td>17.8</td><td>13.7</td><td>7.1</td><td>21.3</td><td>34.6</td></tr><tr><td>报告适配</td><td>17.7</td><td>19.8</td><td>21.5</td><td>37.7</td><td>37.2</td></tr><tr><td>加诊断分解</td><td>30.7</td><td>32.3</td><td>30.8</td><td>45.0</td><td>42.2</td></tr><tr><td>加区域文本</td><td>36.6</td><td>34.2</td><td>33.4</td><td>51.4</td><td>45.8</td></tr><tr><td>加区域视觉</td><td>35.7</td><td>34.3</td><td>33.9</td><td>49.9</td><td>46.4</td></tr></tbody></table></div><div class="strip d"><span class="t">数据</span><span class="i">完整方法 52.1%，最强前作 41.8%，差 10.3 个点。</span><span class="i">临床三指标均未领先：66.5 对 66.9、42.0 对 42.2、23.6 对 25.7。</span></div></div><div class="card" id="s6"><h3><span class="num">6</span>落差在五个模型上不是同一种东西</h3><p>这一节是全文最容易被跳过、却最该读的部分。作者在附录加了一个不看图像的常数基线：对每个病种都答是。</p>
+<p>这个策略的宏平均 F1 是 31.0%，比五个模型的直接报告分数都高，只有 RadSight 的 34.6% 超过它。</p>
+<p>把它与观测落差逐模型对齐，图景就分化了。CT-CHAT 的观测落差 13.6 个点，常数落差 13.2 个点，几乎相等；MedGemma 的问答分数 20.6% 甚至低于常数基线，观测落差 6.9 小于常数落差 17.3；HuluMed 的 25.0 对 9.7；RadSight 的 15.1 对负 3.6。</p>
+<p>结论是：<strong>五个模型里只有两个的落差不能被常数策略复现。</strong> 对 HuluMed 与 RadSight，落差才更像真实的看得出、写不出；对另外两个，一部分只是更爱答是。</p>
+<p>论文在附录里承认了这一点，但摘要用「五个模型一致」来叙述，强度被放大了。</p><div class="strip h"><span class="t">亮点</span><span class="i">一个不看图像的策略就能拿到 31.0% 宏平均 F1，这是度量的地板，不是模型的能力。</span><span class="i">落差的存在成立，但它在五个模型上的含义不同。</span></div></div><div class="card" id="s7"><h3><span class="num">7</span>为什么有效</h3><p>机制证据有两条，都指向同一件事：诊断段让模型重新看图。</p>
+<p>第一条是注意力。作者用教师强制让模型走自己的输出轨迹，统计倒数第二层解码器分给视觉词元的注意力份额：诊断段均值为 14.4%，报告适配只有 5.0%；到了描述段两者回落到相近水平。</p>
+<p>第二条是召回。诊断段结束时，参考阳性发现的微平均召回已达 48.1%，对照为 22.2%；随后的报告段保持在 47.3%，对照仍是 22.2%。也就是说，诊断段列出的清单被带进了最终报告。</p>
+<p>真正的因果证据来自受控消融。同一个标准模型、同一套编码器、同一批训练对，只改三级开关：宏平均 F1 依次为 15.9、39.0、41.6、52.1。再横切一刀，换成整图对齐的编码器，加视觉分解后从 46.9 掉到 46.0。</p>
+<p>所以视觉分解不是加了就好，它要求视觉词元本身已带区域语义。这条对照是全文最结实的因果证据，也是最容易被误读成「又加了一个模块」的地方。</p>
+<figure class="fig"><img src="images/page_009_fig_figure_3_review.png" alt="Figure 3" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Fig 3。① 生成各阶段分配给视觉词元的注意力份额；② 生成前缀中参考阳性发现的微平均召回；③ 不同监督覆盖率下的报告质量。</figcaption></figure><div class="strip d"><span class="t">数据</span><span class="i">诊断段注意力 14.4% 对 5.0%；诊断段召回 48.1% 对 22.2%。</span><span class="i">受控消融 15.9、39.0、41.6、52.1；整图对齐下反向 46.9 到 46.0。</span></div></div><div class="card" id="s8"><h3><span class="num">8</span>结果没说什么</h3><p>有三件事论文没有证明。</p>
+<p>第一，增益的来源没有被分离。诊断目标是用同一套规范化词表从参考报告抽出来的，评估又是从生成报告里抽疾病名。中间监督因此可能同时做了两件事：让模型看到更多病灶，和让报告更像带标签的清单。要分开这两者，需要「生成评估但不作为条件」与「评估与图像错配」两个对照，论文都没做。</p>
+<p>第二，区域视觉分解的收益被一个混淆缠住。区域级预训练比整图预训练多了一个器官分割分支，所以「对齐更好」与「监督更多」两种情况混在一起，表 3 的横切对照没有把它们分开。</p>
+<p>第三，腹部数据上的当前最优缺少同表对照。表 4 只有胸部数据，腹部数据上 39.4% 只与自己的消融比过。</p>
+<p>另外，三个临床指标全面未领先这一点，正文只用「保持竞争力」带过。一个可检验的推断是分区域拼装的报告牺牲了段间衔接，而 RadGraph 与 GREEN 对实体关系与叙述结构敏感。</p><div class="strip h"><span class="t">亮点</span><span class="i">词表对齐与真实诊断增益没有分离，这是全文最脆弱的一环。</span><span class="i">腹部数据的最优主张没有同表证据。</span></div></div><div class="card" id="s9"><h3><span class="num">9</span>复现要注意什么</h3><p>如果要把三级分解搬到自己的模型上，先做四件事。</p>
+<p>第一步，固定疾病本体与区域划分，再用一个强语言模型从参考报告抽阳性发现，抽取规则必须显式排除否定与不确定表述。第二步，按诊断、区域文本、区域视觉的顺序逐个打开，每开一级只改一处，便于归因。第三步，诊断指标同时报宏平均与微平均，本文两者相差 5 个点以上。第四步，补上三个对照：评估不作条件、评估与图像错配、同等预算下的问答版本。</p>
+<p>工程上有两点容易踩坑。诊断段会多花一段解码，若延迟敏感，把评估限制在疾病名列表而不是自然语言。区域分解会让推理调用次数变成区域数倍，需要按区域批处理，否则吞吐会掉。</p>
+<p>还要记住一个前提：视觉分解只在编码器已经把区域语义写进词元时有效。若底座是整图对齐的，先做区域级对比预训练，比直接裁词元划算。</p><div class="strip d"><span class="t">数据</span><span class="i">现成模型微调只训 2 轮，学习率二乘十的负五次方，低秩适配秩 128。</span><span class="i">标准模型预训练 10 轮、微调 5 轮，32 张 H20 96GB，输入 112×256×352。</span></div></div></section>
+<section class="blk" id="takeaways"><h2 class="sec">核心收获</h2><div class="desc">读完应该记住的几点</div><div class="take"><div>把「报告不准」拆成可测量的任务差异，比再刷一个最优分数更有解释力。</div><div>三级分解的前两级几乎零成本，任何做医学报告生成的团队都能直接试。</div><div>视觉侧改造要先确认表示是否已对齐：同一模型内对齐方式不同，收益方向可以相反。</div><div>用 F1 度量诊断能力会奖励爱答是的模型，读这类结果时要同时看排序指标与常数基线。</div></div></section>
+<section class="blk" id="analysis"><h2 class="sec">批判分析</h2><div class="desc">独立于作者叙述的评价</div><div class="grid3">
+<div class="box ok"><h4>优点</h4><ul><li>测量协议干净：同批样本、同标签、同指标，只换任务形式。</li><li>受控消融到位：同一编码器、同一训练对，只改三级开关，还横切了两种对齐方式。</li><li>负结果写进主文：区域视觉分解在现成模型上无效被如实报告，并用来引出表示对齐的讨论。</li><li>落地价值明确：前两级分解不改架构，可嫁接到已有模型。</li></ul></div><div class="box bad"><h4>不足</h4><ul><li>词表对齐与真实诊断增益没有分离，缺少两个关键对照。</li><li>单次训练，没有随机种子、重复次数或置信区间，0.1 到 0.5 个点的差异无法判断是否超出噪声。</li><li>问答侧是零样本官方检查点，报告侧是微调后的方法，训练预算不对等。</li><li>腹部数据的当前最优没有与前作同表比较。</li><li>三个临床指标均未领先，正文只用一句「保持竞争力」带过。</li></ul></div><div class="box q"><h4>开放问题</h4><ul><li>生成评估但不作为报告条件时，宏平均 F1 还能保住多少？</li><li>在同等微调预算下也训练一个问答版本，落差会缩小到多少？</li><li>把区域划分从固定解剖区换成数据驱动聚类，弥漫性病变的表现会变好还是变差？</li><li>补齐腹部数据上的前作数字后，当前最优的主张是否仍成立？</li></ul></div></div></section>
+<section class="blk" id="history"><h2 class="sec">自查记录</h2><div class="desc">第 1 轮评原流程生成的笔记，第 2 轮评多轮思考和叙事修改之后的笔记与文稿；第 1 轮在改动前记录，两轮都附当时笔记和文稿的哈希。分数是模型自评，不是外部评审</div><div class="round"><div class="h"><span>第 1 轮 · 原流程笔记 · 笔记 590e8510</span><span class="s">8.4 分</span></div><p>第一轮按原始流程保存的笔记：证据链完整（落差测量→数据与本体→三级分解→主结果→机制→边界），关键数字与超参齐全，机制流程可复述。扣分集中在叙事与导航：多数小节以陈述句开头而不是读者会问的疑问，小节之间缺少因果承接，部分数字后没有紧跟所以呢；章节未编号；对替代路线新在哪里的描述部分依赖作者自述；对落差强度的检验只写了两条，没有把常数基线与打乱图像升格为独立结论。</p><div class="dims"><span>D1 <b>9</b></span><span>D2 <b>9</b></span><span>D3 <b>9</b></span><span>D4 <b>9</b></span><span>D5 <b>8</b></span><span>D6 <b>8</b></span><span>D7 <b>7</b></span><span>D8 <b>8</b></span><span>D9 <b>6</b></span></div><div class="gates">硬性检查 H1:pass H2:pass H3:pass H4:pass</div><ul style="margin:8px 0 0 1.2em;font-size:.86em;color:var(--tx2)"><li>执行 Insight Pass 三轮：知识要点、细节追问、对四条核心主张的最强替代解释检验</li><li>把细节追问里的 not_stated 空白逐条写入局限并标注论文未说明</li><li>重写各节开头，使每节先给出该节要回答的疑问或张力</li><li>为 52.1、39.4、14.4 三处关键数字补所以呢</li><li>在小节之间加入带因果的承接句，替换宣告式过渡</li><li>把常数基线与打乱图像两条对照的结论提到与主结果同级</li><li>统一全篇为论文未说明措辞</li></ul></div><div class="round"><div class="h"><span>第 2 轮 · 叙事与多轮思考后 · 笔记 3f056e8c · 文稿 3c214f9f</span><span class="s">9.0 分</span></div><p>第二轮在 Insight Pass（11 个知识要点、15 条细节追问、4 条反向检验）之后重写：把常数基线与打乱图像两条对照升格为独立小节并给出逐模型分解，新增词表对齐这一替代解释与两条缺失对照，补入器官分割分支带来的混淆，把七条论文未说明的空白写进局限，各节改为先给疑问再给证据并加因果承接。评分后仍发现三处结构空缺（数据、方法、我的笔记三节缺少节首疑问），已补齐并重新过 lint 与保存。仍有不可修复的限制：单次训练且无方差、问答侧为未微调的官方检查点、腹部数据缺少前作同表对照、三个临床指标未领先，这些是原文设计所限，笔记层面无法补齐；三个临床指标落后的机制解释目前只是可检验推断。D7 未给满分是因为笔记沿用固定中文节名、无法像网页那样编号，只能靠小节顺序与承接导航。</p><div class="dims"><span>D1 <b>9</b></span><span>D2 <b>9</b></span><span>D3 <b>9</b></span><span>D4 <b>9</b></span><span>D5 <b>9</b></span><span>D6 <b>9</b></span><span>D7 <b>8</b></span><span>D8 <b>9</b></span><span>D9 <b>9</b></span></div><div class="gates">硬性检查 H1:pass H2:pass H3:pass H4:pass</div></div></section>
+</div><footer>由 DeepPaperNote 生成 | 2026-12-08</footer>
+<div id="lb"><img alt=""></div><script>
+function openLightbox(el){var b=document.getElementById('lb');b.querySelector('img').src=el.src;b.style.display='flex'}
+document.getElementById('lb').onclick=function(){this.style.display='none'};
+(function(){var s=localStorage.getItem('dpn-theme')||'light';document.documentElement.setAttribute('data-theme',s);
+var btn=document.getElementById('tg');function lab(){btn.textContent=document.documentElement.getAttribute('data-theme')=='dark'?'日间':'夜间'}
+lab();btn.onclick=function(){var n=document.documentElement.getAttribute('data-theme')=='dark'?'light':'dark';
+document.documentElement.setAttribute('data-theme',n);localStorage.setItem('dpn-theme',n);lab()};
+var links=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){
+a.classList.toggle('on',a.getAttribute('href')=='#'+e.target.id)})}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section.blk').forEach(function(s){io.observe(s)})})();
+function dpnMath(){if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[
+{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}}
+
+window.addEventListener('load',function(){var B='https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/';
+var c=document.createElement('link');c.rel='stylesheet';c.href=B+'katex.min.css';document.head.appendChild(c);
+var s=document.createElement('script');s.src=B+'katex.min.js';s.onload=function(){var a=document.createElement('script');
+a.src=B+'contrib/auto-render.min.js';a.onload=dpnMath;document.head.appendChild(a)};document.head.appendChild(s)});
+</script></body></html>

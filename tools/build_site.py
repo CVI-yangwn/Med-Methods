@@ -26,6 +26,12 @@ GH = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path 
 #   note  the note directory prefix under DeepPaperNote_output/医学方法/,
 #         used by tools/publish_paper.py; None = no reading yet
 CATALOG = [
+    {'name': 'DeCAD', 'year': 2026, 'venue': 'arXiv 预印本',
+     'paper': 'https://arxiv.org/abs/2611.30458', 'code': '',
+     'task': '3D CT 报告生成（诊断一致性）',
+     'idea': '把报告生成拆成诊断、区域文本、区域视觉三级，先定阳性发现再写报告',
+     'slug': 'decad',
+     'note': 'Decompose_and_Describe_Narrowing_the_Diagnosis_to_Report_Gap_in_3D_CT_Report_Generation'},
     {'name': 'MedSAM', 'year': 2024, 'venue': 'Nature Communications',
      'paper': 'https://doi.org/10.1038/s41467-024-44824-z',
      'code': 'https://github.com/bowang-lab/MedSAM',

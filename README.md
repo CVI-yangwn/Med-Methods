@@ -4,8 +4,8 @@
 
 **医学影像与临床 AI 方法论文整理 · 附中文论文精读**
 
-[![Papers](https://img.shields.io/badge/精读论文-1-4f5bd5)](https://cvi-yangwn.github.io/Med-Methods/)
-[![Methods](https://img.shields.io/badge/方法-1-8b5cf6)](#-方法总览)
+[![Papers](https://img.shields.io/badge/精读论文-2-4f5bd5)](https://cvi-yangwn.github.io/Med-Methods/)
+[![Methods](https://img.shields.io/badge/方法-2-8b5cf6)](#-方法总览)
 [![Reading](https://img.shields.io/badge/在线阅读-GitHub%20Pages-b84fa3)](https://cvi-yangwn.github.io/Med-Methods/)
 
 [📚 在线阅读全部精读](https://cvi-yangwn.github.io/Med-Methods/) · [📊 方法总览](#-方法总览) · [🔍 精读是怎么做的](#-精读是怎么做的)
@@ -20,6 +20,7 @@
 
 | 方法 | 一句话 | 阅读 |
 | :-- | :-- | :-- |
+| **DeCAD** | 问得出、写不出：用三级分解补上 3D CT 报告的诊断落差 | [🌐 网页](https://cvi-yangwn.github.io/Med-Methods/papers/decad/) · [📝 笔记](docs/papers/decad/note.md) |
 | **MedSAM** | 用一百万对标注把 SAM 变成通用医学分割器 | [🌐 网页](https://cvi-yangwn.github.io/Med-Methods/papers/medsam/) · [📝 笔记](docs/papers/medsam/note.md) |
 
 > 页面上的分数是模型自评，不是外部评审；精读中的数字由脚本与论文原文逐一核对。
@@ -32,6 +33,7 @@
 
 | 方法 | 年份 | 发表 | 论文 | 代码 | 任务 | 核心思路 | 精读 |
 | :-- | :--: | :--: | :--: | :--: | :-- | :-- | :--: |
+| DeCAD | 2026 | [arXiv](https://arxiv.org/abs/2611.30458) | arXiv 预印本 |  | 3D CT 报告生成（诊断一致性） | 把报告生成拆成诊断、区域文本、区域视觉三级，先定阳性发现再写报告 | [✅](https://cvi-yangwn.github.io/Med-Methods/papers/decad/) |
 | MedSAM | 2024 | [论文](https://doi.org/10.1038/s41467-024-44824-z) | Nature Communications | [<img src="https://github.githubassets.com/favicons/favicon.svg" width="16">](https://github.com/bowang-lab/MedSAM) | 通用医学图像分割（框提示） | 在 157 万个医学图像-掩码对上微调 SAM，单个模型覆盖 10 种模态 | [✅](https://cvi-yangwn.github.io/Med-Methods/papers/medsam/) |
 
 ---
