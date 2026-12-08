@@ -1,189 +1,47 @@
 {
+  "output_language": "zh-CN",
   "knowledge_points": [
-    {
-      "term": "Dice 相似系数（DSC）",
-      "plain": "预测掩码与专家掩码重叠面积的两倍，除以两者面积之和，取值 0 到 1，越接近 1 越重合。",
-      "where": "sec:methods",
-      "needed_for": "没有它就无法理解 86/60 个任务的主结果为何用“中位 DSC 分布”而不是准确率来表达。"
-    },
-    {
-      "term": "归一化表面距离（NSD）",
-      "plain": "在给定容差内，比较预测边界与专家边界互相覆盖的比例，衡量边界贴合程度而非区域面积。",
-      "where": "sec:methods",
-      "needed_for": "论文声称不只区域准、边界也准，NSD 是这条主张的唯一指标支撑。"
-    },
-    {
-      "term": "可提示分割（promptable segmentation）",
-      "plain": "模型不预设要分割什么，由用户给点或框指定目标，模型输出该目标的掩码。",
-      "where": "sec:introduction",
-      "needed_for": "不理解提示，就会把 MedSAM 误读成全自动分割系统，从而误判其临床可用性与“依赖人工”的局限。"
-    },
-    {
-      "term": "模态专家模型（modality-wise specialist）",
-      "plain": "按成像模态各训练一个模型，例如一个模型只处理 CT、另一个只处理 MR，而不是按任务分。",
-      "where": "sec:results",
-      "needed_for": "论文说的“媲美专家模型”指模态专家，不是任务专家；混淆这两者会高估结论。"
-    },
-    {
-      "term": "图像嵌入（image embedding）",
-      "plain": "图像编码器把 1024×1024×3 输入压成 64×64 的特征图，交互时可复用，不必每次重算。",
-      "where": "sec:methods",
-      "needed_for": "它是“改框很快”的工程前提，也是标注加速实验能成立的技术基础。"
-    },
-    {
-      "term": "ViT-B 与 patch 化",
-      "plain": "把图像切成 16×16 的小块，每块当成一个 token 送入 12 层 transformer。",
-      "where": "sec:methods",
-      "needed_for": "决定参数量与显存占用的主要因素，复现时必须知道选的是 base 而不是 large/huge。"
-    },
-    {
-      "term": "扫描级切分（scan-level split）",
-      "plain": "同一名患者的整次 CT/MR 扫描只进训练集或只进验证集，不跨集合。",
-      "where": "sec:methods",
-      "needed_for": "不做这一步，相邻切片几乎相同，内部验证 Dice 会被系统性抬高，全部对比失真。"
-    },
-    {
-      "term": "边界框扰动增广",
-      "plain": "训练时把专家标注的外接框随机平移或缩放最多 20 像素，模拟人画框不准。",
-      "where": "sec:methods",
-      "needed_for": "解释模型为何对不精确的框仍鲁棒，也解释为何无法从论文推断可容忍的框误差上限。"
-    },
-    {
-      "term": "中位 DSC 分布与排名频次",
-      "plain": "每个任务先算中位 DSC，再看 86 个任务的中位数分布，以及每个方法在各任务上的名次。",
-      "where": "sec:results",
-      "needed_for": "避免个别简单任务拉高均值；只看平均分会得出与论文相反的印象。"
-    }
+    {"term": "可提示分割", "plain": "模型不自己决定分什么，而是由用户给出的提示（框、点、掩码）指定目标，模型只负责把该目标描出来。", "where": "sec:results", "needed_for": "不理解这一点，就会把 86/60 个任务的分数误读成模型自动发现目标的能力。"},
+    {"term": "边界框提示与点提示", "plain": "框给出目标的空间范围，点只给出一个位置；框在多目标与相邻结构相似时歧义更小。", "where": "sec:results", "needed_for": "论文「放弃全自动」的论证与血管状结构的失败模式都建立在这个选择上。"},
+    {"term": "图像嵌入与 16 倍下采样", "plain": "1024 见方的输入被 16 像素的图块切成 64×64 个词元，每个词元 256 维，细结构在这个分辨率上已被压缩。", "where": "sec:methods", "needed_for": "解释为什么血管、神经这类细长目标是失败集中区。"},
+    {"term": "傅里叶位置编码", "plain": "把坐标用一组随机频率的正弦余弦展开，使网络能区分相邻位置；两个角点各得 256 维。", "where": "sec:methods", "needed_for": "理解提示编码器被冻结后，框的几何语义为何完全继承自然图像预训练。"},
+    {"term": "查询-键值跨注意力", "plain": "7 个查询词元（1 个置信度、4 个掩码、2 个角点）去看 4096 个图像词元，计算量远小于编码器。", "where": "sec:methods", "needed_for": "解释交互式标注为何能在一个编码结果上反复改框。"},
+    {"term": "DSC 与 NSD", "plain": "DSC 量区域重叠，NSD 量边界在容差内的吻合程度，后者对勾画可用性更敏感。", "where": "sec:methods", "needed_for": "两个指标的饱和特性不同，NSD 在多数任务上接近满分，区分度弱于 DSC。"},
+    {"term": "任务级中位数与排名频次", "plain": "先算每个任务的中位分数，再看 86 个任务之间的分布与名次，避免少数简单任务抬高均值。", "where": "sec:results", "needed_for": "「更稳」这一主张只能从分布宽度与排名读出，均值读不出来。"},
+    {"term": "按模态训练的专家模型", "plain": "每个模态训练一个模型，用该模态的全部训练数据，推理时只处理本模态。", "where": "sec:methods", "needed_for": "这是全文唯一的外部对照，其预算与数据口径决定了结论的强度。"},
+    {"term": "内部验证与外部验证", "plain": "内部是同分布留出集，外部是未参与训练的新数据集或新目标。", "where": "sec:results", "needed_for": "「泛化」一词只在外部验证上有意义，而外部验证本身仍是公开数据分布。"}
   ],
   "detail_questions": [
-    {
-      "question": "10K 与 100K 子集是怎么采样的？",
-      "answer": "从全量训练集中均匀采样，目的是保持数据多样性，再用相同配置训练。",
-      "evidence": ["sec:results"],
-      "status": "resolved"
-    },
-    {
-      "question": "两个专家模型也拿到边界框提示吗？",
-      "answer": "拿到。边界框被转成二值掩码，作为额外通道与图像拼接后输入 nnU-Net 与 DeepLabV3+，因此差距不来自提示缺失。",
-      "evidence": ["sec:methods"],
-      "status": "resolved"
-    },
-    {
-      "question": "为什么选 ViT-B 而不是更大的 ViT-L 或 ViT-H？",
-      "answer": "作者称更大模型精度提升有限、算力开销显著增加，属于性价比取舍。",
-      "evidence": ["sec:methods"],
-      "status": "resolved"
-    },
-    {
-      "question": "为什么固定提示编码器？",
-      "answer": "作者认为它已能正确编码边界框，医学域不需要重新学习“框”的概念，把容量留给图像特征。",
-      "evidence": ["sec:methods"],
-      "status": "resolved"
-    },
-    {
-      "question": "训练用了哪个检查点，依据是什么？",
-      "answer": "取最后一个 epoch 的检查点作为最终模型；论文未说明是否用调参集挑选更优检查点，也未报告训练曲线。",
-      "evidence": ["sec:methods"],
-      "status": "not_stated"
-    },
-    {
-      "question": "为什么不做数据增强？",
-      "answer": "论文只说未使用数据增强，没有给出理由，也没有报告关掉增强对收敛或泛化的影响。",
-      "evidence": ["sec:methods"],
-      "status": "not_stated"
-    },
-    {
-      "question": "边界框扰动 0 至 20 像素的依据是什么？",
-      "answer": "论文只给出该范围，未说明它对应多大的真实画框误差，也未做扰动幅度的敏感性分析。",
-      "evidence": ["sec:methods"],
-      "status": "not_stated"
-    },
-    {
-      "question": "NSD 的容差为什么取 2？",
-      "answer": "论文直接给定容差为 2，未说明单位、也未说明该值与临床可接受边界误差的关系。",
-      "evidence": ["sec:methods"],
-      "status": "not_stated"
-    },
-    {
-      "question": "86 个内部任务与 60 个外部任务如何聚合？",
-      "answer": "先算每个任务的中位 DSC，再比较任务间分布与排名；显著性检验（Wilcoxon 符号秩）的结果放在补充表。",
-      "evidence": ["sec:results"],
-      "status": "partly"
-    },
-    {
-      "question": "为什么 SAM 在内镜息肉任务上就有 91.3%？",
-      "answer": "该任务是 RGB 图像、目标边界清晰，接近 SAM 的预训练分布；这说明 MedSAM 的增益集中在弱边界目标。",
-      "evidence": ["sec:results"],
-      "status": "resolved"
-    },
-    {
-      "question": "外部验证中专家模型为何会低于 SAM？",
-      "answer": "专家模型只学过本模态训练集的标注分布，遇到同模态的新靶区或新采集协议就偏移；论文以此论证其泛化不足。",
-      "evidence": ["sec:results"],
-      "status": "resolved"
-    },
-    {
-      "question": "3D 数据与病理全切片分别怎么处理？",
-      "answer": "3D 逐切片当 2D 处理并把通道复制三次，按扫描切分；病理用无重叠滑窗切 patch，边界补零，按整张切片分组。",
-      "evidence": ["sec:methods"],
-      "status": "resolved"
-    },
-    {
-      "question": "标注效率实验的对照设计是什么？",
-      "answer": "两名专家各做两套流程，中间间隔一周洗脱期；第二套先画长短轴、每 3 至 10 层一次，再由模型插值出框并分割，最后人工修正。",
-      "evidence": ["sec:methods", "sec:results"],
-      "status": "resolved"
-    },
-    {
-      "question": "标注时间节省里，模型推理时间算进去了吗？",
-      "answer": "算进去了。第二套流程的总时间包含初始标注、模型推理与人工修正三部分，但论文未分别报告三者耗时。",
-      "evidence": ["sec:methods"],
-      "status": "partly"
-    },
-    {
-      "question": "论文报告了按模态拆分的增益吗？",
-      "answer": "没有。主文只给任务级分布与排名，未给按模态汇总的增益表，因此无法判断弱势模态是否被牺牲。",
-      "evidence": ["sec:results"],
-      "status": "not_stated"
-    }
+    {"question": "框抖动 0 至 20 像素是在哪个分辨率上量的？", "answer": "论文只给数值，未给网格；官方训练脚本在 1024 网格上对四条边各自加 randint(0, 20)，且只向外扩、不向内缩，因此框始终完整包含真值。", "evidence": ["sec:methods"], "status": "partly"},
+    {"question": "为什么冻结提示编码器？", "answer": "论文的理由是它已经能正确编码边界框提示，医学域不需要重新学「框」这一概念。", "evidence": ["sec:methods"], "status": "resolved"},
+    {"question": "为什么用 BCE 与 Dice 等权，而不是 SAM 的 focal 与 dice 组合？", "answer": "论文只说这一组合在多种分割任务上被证明稳健，没有给出替换理由，也没有做替换前后的对照。", "evidence": ["sec:methods"], "status": "not_stated"},
+    {"question": "Dice 是否有平滑项？归约范围是什么？", "answer": "论文公式没有平滑项；官方实现用的是带 sigmoid 与平方项、默认平滑 1e-5、按图算再对批取均值的骰子损失，交叉熵则是整批像素平均。", "evidence": ["sec:methods"], "status": "partly"},
+    {"question": "10K 与 100K 子集的模态构成是否与全量一致？", "answer": "论文只说按均匀采样以保持多样性，没有给出子集的模态分布，也没有给饱和点。", "evidence": ["sec:results"], "status": "not_stated"},
+    {"question": "最后检查点如何选择？", "answer": "论文明确取最后一个检查点，但没有说明为何不按验证集挑选，也没有给训练曲线。", "evidence": ["sec:methods"], "status": "partly"},
+    {"question": "60 个外部任务如何计数？", "answer": "补充表 9 至表 11 共 64 行，其中两组同名目标各有两个数据集、两个目标只出现在明细表；规模表只列 60 行，计数的口径原文没有说明。", "evidence": ["sec:results", "sec:methods"], "status": "not_stated"},
+    {"question": "NSD 的容差 2 是什么单位？", "answer": "论文只写 τ = 2，未给单位；按定义式它作用在三维坐标上，应是体素，但与 1024 重采样网格的关系没有说明。", "evidence": ["sec:methods"], "status": "not_stated"},
+    {"question": "标注效率实验里医师修正了几轮？修正后 Dice 是多少？", "answer": "论文只说修正到满意为止，补充表给了修正耗时（264.8 与 254.9 秒），但没有轮次与修正后精度。", "evidence": ["sec:methods"], "status": "not_stated"},
+    {"question": "DeepLabV3+ 专家为什么用 224 输入？", "answer": "论文写的是沿用参考文献的做法把输入缩到 224×224，并额外加一路框掩码通道；没有说明这是否影响与 1024 输入的可比性。", "evidence": ["sec:methods"], "status": "resolved"},
+    {"question": "专家模型是否用了 80% 的本模态数据？", "answer": "补充表 5 的十个模态训练图像数合计 1,123,310，占 1,570,263 的 71.5%，逐模态比例从眼底的 14.3% 到 OCT 的 80.0% 不等，与 80/10/10 的切分不符。", "evidence": ["sec:methods"], "status": "partly"},
+    {"question": "多发性骨髓瘤零样本实验的协议是什么？", "answer": "正文只说该任务训练中从未见过，结果放在补充图 14；样本量、评价协议与失败案例都没有说明。", "evidence": ["sec:results"], "status": "not_stated"},
+    {"question": "3D 数据的层间一致性如何处理？", "answer": "论文只说明 3D 按切片处理、逐层缩放与推理，没有给任何层间后处理或体积误差的讨论。", "evidence": ["sec:methods"], "status": "not_stated"},
+    {"question": "为什么 U-Net 专家普遍强于 DeepLabV3+ 专家？", "answer": "论文只写「U-Net 在多数任务上更好，因此后续补了任务专用 U-Net 实验」，没有分析原因；可观察到两者输入分辨率与训练轮数不同。", "evidence": ["sec:methods"], "status": "partly"},
+    {"question": "外部 X 光上中位数与显著性标记为何矛盾？", "answer": "四行里 MedSAM 的任务级中位数都低于 U-Net 专家，但 U-Net 列全部带 †（表示 MedSAM 显著更优）；两种读法必有一处不成立，原文未解释。", "evidence": ["sec:results"], "status": "not_stated"}
   ],
   "challenges": [
-    {
-      "claim": "单模型微调后在 86 个内部任务上追平或超过按模态训练的专家模型。",
-      "alternative": "差距可能来自专家模型的容量与训练预算被压低（ResNet50、224×224、500 epochs），而不是“通用”本身更强。",
-      "separating_evidence": "用与 MedSAM 同等容量和训练预算的模态专家重跑，或在同一任务上比较任务专用 U-Net 的内部/外部表现。",
-      "in_paper": true,
-      "verdict": "partly_supported"
-    },
-    {
-      "claim": "60 个外部任务证明模型能泛化到新数据与未见目标。",
-      "alternative": "外部数据集仍来自同一批公开挑战赛生态，采集站点、标注规范与训练集高度重叠，性能可能来自分布重叠而非真正泛化。",
-      "separating_evidence": "报告外部数据集与训练集在机构、扫描仪、标注者上的重叠情况，或引入前瞻性多中心队列。",
-      "in_paper": false,
-      "verdict": "not_separated"
-    },
-    {
-      "claim": "性能随训练数据规模单调提升，百万级配对是增益主因。",
-      "alternative": "增益来自模型见到了更多“任务类型”而非样本数量；均匀采样的 10K/100K 子集可能恰好丢掉了稀有模态，使小数据模型看起来更差。",
-      "separating_evidence": "按模态分层采样做规模消融，并报告各子集的模态构成。",
-      "in_paper": false,
-      "verdict": "not_separated"
-    },
-    {
-      "claim": "MedSAM 把 3D 肿瘤标注时间压缩 82.37% 与 82.95%。",
-      "alternative": "时间节省主要来自“稀疏轴标注”这一流程改变，而不是模型质量；若用粗糙插值掩码替代模型输出，收益可能相近。",
-      "separating_evidence": "增加一个“稀疏标注 + 传统插值 + 人工修正”的对照组，并分别报告初始标注、推理与修正耗时。",
-      "in_paper": false,
-      "verdict": "not_separated"
-    }
+    {"claim": "单一模型在 86 个内部任务上优于按模态训练的专家模型。", "alternative": "专家模型被削弱了：只有 1 张 A100、输入 224 见方、数据只覆盖单一模态，任何一项都足以解释差距。", "separating_evidence": "用与 MedSAM 同参数规模、同显卡数、同训练轮数、同数据量的模态专家重跑同一批任务；若差距消失，则领先来自预算而非通用性。", "in_paper": false, "verdict": "not_separated"},
+    {"claim": "在 60 个外部任务上专家模型开始掉队，MedSAM 保持领先。", "alternative": "外部集仍来自同一批公开挑战赛，采集站点与标注规范与训练集高度重叠，所谓外部只是换了文件而不是换了分布。", "separating_evidence": "统计训练集与外部集在机构、扫描仪、层厚、标注规范上的重叠比例；或引入一个真正跨机构前瞻采集的小规模测试集。", "in_paper": false, "verdict": "partly_supported"},
+    {"claim": "性能随训练数据规模单调提升，说明增益来自数据量。", "alternative": "增益来自预处理对齐：把十种模态统一到同一强度区间与同一张量形状本身就改变了输入分布，与继续训练无关。", "separating_evidence": "两个对照：只换预处理不继续训练；继续训练但沿用 SAM 原始均值方差归一化。两者都能把预处理与训练分开。", "in_paper": false, "verdict": "not_separated"},
+    {"claim": "MedSAM 是医学图像分割的基础模型。", "alternative": "它是一个在十个模态上做过多任务有监督训练的统一模型，缺少基础模型应有的零样本与提示泛化证据。", "separating_evidence": "在完全未参与训练、且不属于这十种模态的任务上评测（论文只给了一个多发性骨髓瘤任务），并报告提示形式改变时的退化曲线。", "in_paper": false, "verdict": "partly_supported"},
+    {"claim": "把 3D 数据逐切片处理即可覆盖体数据任务。", "alternative": "逐切片处理丢失层间连续性，体积测量会累积误差，标注效率实验之所以成功是因为肿瘤近似椭球且层间连续。", "separating_evidence": "在同一批 3D 任务上比较逐切片、2.5D 堆叠与真 3D 模型的体积误差与层间一致性指标。", "in_paper": false, "verdict": "not_separated"}
   ],
   "revisions": [
-    "把“专家模型容量与训练预算更低”这一替代解释写入深度分析，并说明论文用任务专用 U-Net 的补充实验只部分回应了它。",
-    "把“外部验证仍共享公开基准分布”写成一条独立局限，指明缺少机构/扫描仪重叠统计。",
-    "把“规模消融未按模态分层”补进论文未说明清单，并说明它如何限制“继续加数据”的决策。",
-    "补入四条新的 not_stated：最后检查点如何选择、为何不做数据增强、NSD 容差 2 的依据、是否报告按模态拆分增益。",
-    "在 87.8%、90.1%、82.37% 三处数字后补“所以呢”句，说明该数字支持什么、不支持什么。",
-    "各小节开头改为先给该节要回答的疑问或张力，再给结论。",
-    "把强度区间写法统一为 [0, 255]，与原文一致。"
+    "在核心观点速览补外部 X 光整模态失守这一反例，避免读者只看汇总就下结论。",
+    "按模态表新增一列「显著优于 U-Net 的任务数」，让「更强」与「显著更强」在同一张表里可见。",
+    "新增一段指出外部 X 光上中位数与显著性标记相互矛盾，并给出两种可能的解释。",
+    "把三条最强替代解释改写成可执行的对照设计（同预算专家、分布重叠统计、只换预处理对照），每条给出判据。",
+    "把 3D 适配的四项必要条件改写成带验收判据的工程清单。",
+    "在掩码解码器一节补一句：密集嵌入是加到图像嵌入上的，而不是拼接到查询侧。",
+    "把「为什么不用 focal 与 dice 组合」明确标注为论文未说明，并指出这是未被隔离的变量。"
   ]
 }

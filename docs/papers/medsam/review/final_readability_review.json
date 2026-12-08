@@ -1,0 +1,20 @@
+{
+  "artifact": "final_readability_review",
+  "kind": "model_self_review",
+  "reviewed_note": "medsam_note_r1.md",
+  "output_language": "zh-CN",
+  "checks": [
+    {"id": "each_section_opens_with_its_tension", "result": "pass", "note": "研究问题从「难在接口不在容量」起，方法从「改了多少」起，关键结果从「看分布不看均值」起，深度分析从「图各说明什么」起。"},
+    {"id": "numbers_followed_by_so_what", "result": "pass", "note": "88.5% 的模态集中、65/86 的排名、82.37% 的耗时下降、+52.3 点的鼻咽癌增益四处都补了「所以呢」。"},
+    {"id": "sections_end_with_bridge", "result": "pass", "note": "数据与任务定义收在「看网络如何消费输入」，方法收在「146 个任务上表现如何」，关键结果收在「这些结果由什么机制产生」。"},
+    {"id": "one_idea_per_paragraph", "result": "pass", "note": "lint_report --mode note 报告 long_paragraphs 为空，最长段落未超过 220 字阈值。"},
+    {"id": "three_voices_separated", "result": "pass", "note": "论文结论、作者主张、我的推断分别用「论文指出」「作者承认」「我的判断 / 按代码推断」标记，未混写。"},
+    {"id": "terms_defined_at_first_use", "result": "pass", "note": "DSC、NSD、图像嵌入、提示编码器、稀疏与密集嵌入、超网络权重均在首次出现处一句解释。"},
+    {"id": "no_half_translated_phrases", "result": "pass", "note": "lint_note 的 mixed_language 与 mechanical artifact 两类检查均为 0。"}
+  ],
+  "residual_risks": [
+    "公式段与伪代码段密度高，非工程读者需要来回对照；这是深度换来的可读性代价，已在每段前加一句导读。",
+    "按模态表有 21 行，宽表在手机端会横向滚动。"
+  ],
+  "verdict": "可读性检查全部通过：每节先给张力，数字后有解释，节末有承接；三处高密度内容（结构形状、损失口径、图表清单）都用表格或代码块承载，避免长段落。"
+}

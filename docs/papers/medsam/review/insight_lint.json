@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "script": "lint_insight.py",
+  "counts": {
+    "knowledge_points": 9,
+    "detail_questions": 15,
+    "challenges": 5
+  },
+  "issues": [],
+  "warnings": [],
+  "passes_insight": true
+}

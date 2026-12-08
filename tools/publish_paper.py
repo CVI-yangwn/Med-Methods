@@ -18,6 +18,7 @@ Refuses to publish when the scorecard does not match the note and report
 Usage: python3 tools/publish_paper.py <paper output dir> --slug <slug>
 """
 import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -121,7 +122,21 @@ def main() -> int:
     (dest / "review").mkdir(parents=True)
     shutil.copyfile(notes[0], dest / "note.md")
     shutil.copyfile(src / "reading_report.md", dest / "report.md")
-    shutil.copytree(src / "images", dest / "images")
+    # Copy only the images the note and report actually reference: the skill
+    # materializes extra variants (e.g. both `_review` and `_hd_review` crops of
+    # the same figure), and shipping both doubles the page weight for nothing.
+    refs = set(re.findall(r"images/([^)\s'\")]+)", "\n".join(
+        f.read_text(encoding="utf-8") for f in (notes[0], src / "reading_report.md"))))
+    (dest / "images").mkdir()
+    copied = 0
+    for name in sorted(refs):
+        image = src / "images" / name
+        if image.is_file():
+            shutil.copyfile(image, dest / "images" / name)
+            copied += 1
+    if copied == 0:  # no inline references: keep the whole set rather than ship none
+        shutil.rmtree(dest / "images")
+        shutil.copytree(src / "images", dest / "images")
     for name in REVIEW_FILES:
         if (src / name).exists():
             shutil.copyfile(src / name, dest / "review" / name)

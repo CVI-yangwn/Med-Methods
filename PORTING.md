@@ -271,3 +271,46 @@ mv "$D"/scorecard.json "$D"/save_log.jsonl "$D"/review_rounds .dsh_run/prev_run/
 第一版笔记写「诊断分解一步就把五个模型全部推过问答线」，逐格核对表 1 是假的：只有 MedGemma（32.3 对 20.6）与 Lingshu（30.8 对 24.6）反超，CT-CHAT 30.7 < 31.4、HuluMed 45.0 < 46.3、RadSight 42.2 < 49.7。
 
 **说明「结论先行」的写法会把"想当然的归纳"写成事实。** 深度重跑时值得专门加一轮"逐格对表"：凡是"A 在所有对象上都成立"这类全称判断，必须回到原始表格逐格验一遍。
+
+## 14. 深度重跑暴露的脚本契约问题（MedSAM 第二版）
+
+再补一轮，剩下的都是"契约没写进文档，靠撞墙才知道"的类型。
+
+### 14.1 论文的图表可能根本不在正文
+
+MedSAM 的 arXiv v3 只有 **5 张图、0 张主表**，所有分模态结果都在出版社的补充材料里（17 表 + 15 图，21 MB）。`fetch_pdf.py` 只抓正文 PDF，于是"按模态拆解""显著性计数"这类解读**没有数据源**。
+
+要么让流程显式支持 SI（Supplemental Information）下载，要么在 SKILL 里提示"正文无表时先找 SI"。照现在的默认路径，模型会以为论文没有这些表。
+
+### 14.2 `record_round` 的 baseline 绑定在 save_log 第一条
+
+覆盖旧 run 时（最常见的重跑请求），第一条属于旧 run，round 1 永远补不回来。文档没写，只能手工归档旧 `save_log.jsonl`。这条与 §13.4 是同一个坑的两面。
+
+### 14.3 手补的图表资产有隐性必填字段
+
+按 §12.1 手工裁剪补图是正当绕法，但 asset 缺 `page_preview_path` 时，`plan_figure_table_decisions` 会**静默写入空串**，直到 `lint_grounding` 才报 `figure_visual_review_evidence_invalid`。契约实际要求 `page_preview_path` + `bbox_pt` + 300 dpi，文档一处都没列。
+
+### 14.4 三处会让"公式密集"的笔记必然挂掉
+
+- `mixed_language_issues` 把 `$...$` 里的 `\times` / `\in` / `\partial` 当英文词，一行 ≥7 个 token 就挂（§12.4 只提了面板字母与单字母变量）。
+- `suspicious_code_formatted_math` 拒绝任何含 `=` 的行内代码，`multimask_output=False` 不能写成 `code`。
+- `suspicious_mid_sentence_linebreaks` 扫进围栏代码块（§13.1），伪代码每行都要以句末标点收尾。
+
+三条合起来，等于**"写公式和伪代码"和"过 style gate"是对着干的**。这是 SKILL 内部最需要修的一处矛盾。
+
+### 14.5 `lint_report` 只认 PDF 文本层
+
+图上的数字（柱状图标签、逐例 DSC）必然 unmatched，逼出 74 条 `number_exceptions`。没有"图源数字"这个类别可登记，只能借派生数机制凑。
+
+### 14.6 `extract_pdf_assets` 对某些版式零产出且不告警
+
+图在页眉、caption 在其下的版式（MedSAM 的 Fig 2、Fig 5）直接提取不到，也没有 warning。只能手写裁剪脚本补。配合 §12.2 的重复切图和 §13.5 的部分计划，**图位这一环目前是整条流程最不可靠的部分**。
+
+### 14.7 一个值得记住的收益
+
+这次两篇都靠"逐格对表"纠出了第一版的实质错误：
+
+- DeCAD：第一版称"诊断分解一步把五个模型全部推过问答线"，逐格核对只有两个模型真的跨过。
+- MedSAM：第一版把鼻咽癌任务写成 MR，实际是 CT（补充表 10 的 87.8 / 52.3 / 15.5 / 22.7 逐项对得上）。
+
+**结论先行 + 没有逐格核对 = 把归纳写成事实。** 深度重跑的价值，一半来自新增的公式与图表解读，另一半来自这个核对动作本身。

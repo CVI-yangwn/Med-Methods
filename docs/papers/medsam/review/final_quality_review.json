@@ -1,0 +1,60 @@
+{
+  "artifact": "final_quality_review",
+  "kind": "model_self_review",
+  "reviewed_note": "medsam_note_r1.md",
+  "output_language": "zh-CN",
+  "rubric": "references/report-scorecard.md + contracts.analysis_coverage_contract.final_quality_review_checks",
+  "checks": [
+    {
+      "id": "central_claims_are_supported_by_raw_sections_or_pages",
+      "result": "pass",
+      "evidence": "四条核心主张各带页码与章节号；逐任务数值来自补充表 6 至表 14，主文数字（89,670,912 / 4,058,340 / 82.37% / 82.95% / 87.8% / 90.1%）与原文逐字一致。"
+    },
+    {
+      "id": "key_experimental_settings_and_numbers_are_present",
+      "result": "pass",
+      "evidence": "训练超参表、三段式结构形状表、按模态重算表、规模消融表、标注耗时分解表齐备；0.5 至 99.5 百分位、CT 三套窗、1024 输入、0 至 20 像素抖动、20 张 A100 与 150 轮全部落地。"
+    },
+    {
+      "id": "mechanisms_or_protocol_choices_are_mapped_to_results",
+      "result": "pass",
+      "evidence": "16 倍下采样对应血管状失败；7 个查询词元对 4096 个键值对应交互延迟；冻结提示编码器对应提示语义继承与信息上限；统一强度归一化对应跨模态可用但弱势模态打折。"
+    },
+    {
+      "id": "comparisons_explain_positioning_against_alternatives",
+      "result": "pass",
+      "evidence": "分三节处理：相对 SAM（只换权重与数据）、相对模态专家与 nnU-Net（预算与数据口径不对齐）、相对后续通用模型（SAM 2 与 TotalSegmentator 属论文之后，标注为外部知识）。"
+    },
+    {
+      "id": "discussion_or_limitation_claims_are_explained_mechanistically",
+      "result": "pass",
+      "evidence": "模态不均衡对应图 2 的配对数与补充表 5 的口径差异；血管状结构对应 16 倍下采样与框提示歧义；外部验证的边界对应公开挑战赛生态重叠。"
+    },
+    {
+      "id": "proven_claims_are_separated_from_unproven_or_unvalidated_claims",
+      "result": "pass",
+      "evidence": "三条替代解释逐条列出分离实验；「证据不能说明什么」单列；「基础模型」一词被明确拆成任务广度而非零样本能力。"
+    },
+    {
+      "id": "research_or_engineering_takeaways_are_specific_and_reusable",
+      "result": "pass",
+      "evidence": "复现清单按数据、输入、划分、模型、训练、损失、评测七段列出，含官方脚本与论文不一致的两处（插值顺序、未做均值方差归一化）。"
+    },
+    {
+      "id": "followup_questions_are_specific_to_replication_or_extension",
+      "result": "pass",
+      "evidence": "六条可延伸实验均给出对照设计与判据（双向抖动、分层采样消融、等预算专家、只换预处理对照、2.5D 通道、跨机构效率复现）。"
+    }
+  ],
+  "gate_summary": {
+    "H1_title_authors_arxiv_match_manifest": "pass",
+    "H2_no_sentence_contradicts_source": "pass",
+    "H3_every_number_grounded_or_explained": "pass",
+    "H4_unproven_claims_marked": "pass"
+  },
+  "residual_risks": [
+    "按模态汇总表、IQR 宽度、排名频次、显著性计数与标注耗时分解均为我从补充材料重算，若补充表有录入错误则同错；已在笔记「数据对账」一节列出 35 处四分位异常作为警示。",
+    "图 3 与图 4 第三面板的逐例 DSC 是从图上读出的像素级标注，未做 OCR 校验，只在原图清晰可辨的两组上引用。"
+  ],
+  "verdict": "七问全部通过。深度上补齐了论文未给的三块：张量形状与提示编码器公式、Dice 与 BCE 的实现口径（含平滑项与归约范围）、按模态拆解与显著性计数。"
+}

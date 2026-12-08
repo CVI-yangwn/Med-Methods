@@ -20,8 +20,8 @@
 
 | 方法 | 一句话 | 阅读 |
 | :-- | :-- | :-- |
-| **DeCAD** | 问得出、写不出：用三级分解补上 3D CT 报告的诊断落差 | [🌐 网页](https://cvi-yangwn.github.io/Med-Methods/papers/decad/) · [📝 笔记](docs/papers/decad/note.md) |
-| **MedSAM** | 用一百万对标注把 SAM 变成通用医学分割器 | [🌐 网页](https://cvi-yangwn.github.io/Med-Methods/papers/medsam/) · [📝 笔记](docs/papers/medsam/note.md) |
+| **DeCAD** | 先让模型说清「有什么病」，再让它写报告：一次把诊断-报告落差拆开量、再逐级补上的尝试 | [🌐 网页](https://cvi-yangwn.github.io/Med-Methods/papers/decad/) · [📝 笔记](docs/papers/decad/note.md) |
+| **MedSAM** | 百万级配对数据把 SAM 改造成通用医学分割器，以及它换来了什么、没换来什么 | [🌐 网页](https://cvi-yangwn.github.io/Med-Methods/papers/medsam/) · [📝 笔记](docs/papers/medsam/note.md) |
 
 > 页面上的分数是模型自评，不是外部评审；精读中的数字由脚本与论文原文逐一核对。
 
