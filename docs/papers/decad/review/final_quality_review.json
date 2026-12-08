@@ -1,0 +1,23 @@
+{
+  "stage": "final_quality_review",
+  "output_language": "zh-CN",
+  "paper_id": "arxiv:2611.30458",
+  "note_path": ".dsh_run/decad/note_round1.md",
+  "checks": [
+    {"id": 1, "question": "central evidence chain complete", "result": "pass", "evidence": "研究问题（落差与路线选择）→ 数据与任务定义（两数据集、两本体、三指标族、抽取器验证）→ 方法主线（三级分解公式、标准模型、超参、机制流程）→ 关键结果（落差、报告适配、腹部复现、无预训练阶梯、同表对比、定性）→ 深度分析（注意力、受控消融、监督覆盖、引导方式、常数基线、打乱图像）→ 局限，每一环都有表或图对应。"},
+    {"id": 2, "question": "key experimental settings and numbers present", "result": "pass", "evidence": "25,692 例与 21,304 名病人、25,494 例腹部扫描、66 条分配与 64 个唯一名、120 个标签；13.6/6.9/17.5/25.0/15.1 落差；52.1/55.6/54.2 主结果；41.8 最强前作；14.4% 与 5.0% 注意力；48.1% 与 22.2% 召回；LoRA 128/256、2 轮、$2\\times10^{-5}$、预热 0.03、32 张 H20 96GB、112×256×352 与 96×256×384、[−1000, 1000] 亨氏单位。"},
+    {"id": 3, "question": "mechanisms or protocol choices mapped to results", "result": "pass", "evidence": "注意力份额 14.4% 对 5.0% 与诊断段召回 48.1% 对 22.2% 被并置解释；区域视觉分解的有效性被映射到编码器对齐方式（41.6→52.1 对 46.9→46.0）；监督覆盖率被映射到精度先饱和、召回线性上升。"},
+    {"id": 4, "question": "positioned against strong baselines or alternative routes", "result": "pass", "evidence": "与 11 个前作同表比较；与外部线性分类器引导、纯疾病清单提示、检索增强（AdaRAG-CT）以及换更大医学模型四条替代路线逐条对照，并给出各自的强弱项。"},
+    {"id": 5, "question": "discussion or limitation claims explained mechanistically", "result": "pass", "evidence": "临床指标落后的解释是拼装式报告牺牲段间衔接，而 RadGraph 与 GREEN 对实体关系敏感；梅林缺少对照、单次运行无方差、训练预算不对等都给了具体后果，而不是罗列。"},
+    {"id": 6, "question": "proven claims separated from unproven or unvalidated claims", "result": "pass", "evidence": "各自给出「论文证明了什么」与「不能证明什么」；常数基线与打乱图像两节专门检验落差是否只是肯定倾向；明确写出词表对齐与真实增益无法彻底分开。"},
+    {"id": 7, "question": "research or engineering takeaways specific and reusable", "result": "pass", "evidence": "复现清单给出数据、训练、评估、对照四侧的可执行动作；工程要点给出推理延迟、按区域批处理、先做区域级预训练再裁词元、拼装后全局重写四条具体建议。"}
+  ],
+  "defects_found_and_fixed": [
+    "初稿缺少疾病清单提示这一对照，导致「落差有多少只是没被告知要找什么」这一关键替代解释无法评估；补入一节，给出 CT-CHAT 17.8→27.2、HuluMed 21.3→36.1，以及诊断分解仍以 30.7 对 27.2、45.0 对 36.1 领先。",
+    "初稿在「局限」用「没有报告随机种子」的写法，与 lint 的诚实缺失检测冲突；改为「未说明」，并统一全篇为「论文未说明」。",
+    "初稿把视觉 token 写成中英混排，触发机械翻译产物检测；统一改为「视觉词元」。",
+    "初稿的主表只给宏平均 F1，读者无法看到精度与召回的分裂；补入六行五列的宏平均 F1 表，精度与召回留给原表图像。"
+  ],
+  "result": "pass",
+  "warnings": 0
+}

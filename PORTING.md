@@ -189,3 +189,34 @@ python3 tools/build_site.py
 3. 统一 `narrative-style.md` 与 `lint_note.py` 的措辞（要么放开「未报告」，要么把文档改成「未说明」）。
 
 这三条改完，换成任何宿主都能稳定跑通，跟 DSH 无关。
+
+## 12. 第二次实测新增的坑（DeCAD, arXiv 2611.30458）
+
+同一套流程再跑一篇，又多出五个。前三项是**契约层面的死结**，不是操作失误：
+
+### 12.1 想给「有可用候选的图」留占位，在现有契约下无解
+
+`plan_figures.py` 没有「只保留这几项」的开关；而 `plan_figure_table_decisions.py` 与 `lint_grounding.py` 把每个 `usable_candidate` 计划项都当成**必须 insert**——留成 `placeholder` 会被 `usable_insert_candidate_left_placeholder` 拒绝，除非你能构造一个合法的终态视觉失败（`visual_defect`）。
+
+也就是说：**「这张图我裁出来了，但不想放进笔记」这件事，流程不允许。** 唯一杠杆是回头裁剪 `figures.json` 的计划条目（把不要的降为 `low_priority` 并写明裁剪理由）。本次的第一个即兴动作就是写这个小裁剪步骤。
+
+### 12.2 `extract_pdf_assets.py` 会切出逐字节相同的两张图
+
+同一页相邻的两张表（p23 的 Table 7/8、p26 的 Table 12/13）会被切成 sha256 完全一致的 PNG——按图块坐标切的时候边界把两张表框进了同一区域，或坐标退化。只有做 sha256 去重才能发现；靠肉眼比对 23 个 caption 不现实。本次靠视觉复核判出 `identity_mismatch` 才没把 Table 12 的图错标成 Table 13。
+
+### 12.3 「insert 决策没有被引用」在保存时才报，且一次只报一个
+
+`write_obsidian_note.py` 到写盘那一步才校验「每条 insert 决策必须在正文被 `![]` 引用」。一次只抛一个，补完一个再跑又抛下一个，来回几轮。这个检查应该在 lint 阶段就一次性列出全部。
+
+### 12.4 zh-CN style gate 误伤面板标号与单字母变量
+
+- `(a)(b)(c)` 这类子图面板标号、以及 `a` / `r` / `x` 这类单字母数学变量，会被当成「中英混排的英文功能词」，导致**带面板字母的图注必挂**。
+- 「视觉 token」「在 Table 3 中」被判为机械翻译产物；必须写成「视觉词元」「表 3」。
+
+这类误伤在 Claude Code 下同样存在，只是当时没有第二个人跑一遍去暴露它。
+
+### 12.5 `record_round` 锁死第三轮，必须在 record 之前定稿
+
+`record_round.py` 拒收第三轮（"fix problems before recording round 2, not after"），而 round 2 是按哈希绑定的。本次在合并重复小节时把一条占位 callout 一起删掉了，发现时 round 2 已落盘——重编辑会让 `render_html.py --strict` 哈希失配，改回来又要动 `scorecard.json`（禁止手工改）。结果只能保留现状。
+
+**操作建议：`record_round --stage narrative_review` 之前，先逐条核对「占位 callout 是否还在、图片引用是否齐全、数字例外是否登记」，把它当作不可逆提交点。**

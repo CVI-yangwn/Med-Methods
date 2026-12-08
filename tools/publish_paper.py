@@ -26,8 +26,10 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / ".dsh" / "skills" / "deeppapernote" / "scripts"
 REPO_BLOB = "https://github.com/CVI-yangwn/Med-Methods/blob/main/"
-REVIEW_FILES = ("scorecard.json", "insight_pass.json", "report_lint.json",
-                "number_exceptions.json", "save_log.jsonl")
+REVIEW_FILES = ("scorecard.json", "insight_pass.json", "insight_lint.json",
+                "report_lint.json", "number_exceptions.json", "grounding_lint.json",
+                "final_quality_review.json", "final_readability_review.json",
+                "save_log.jsonl")
 
 
 def main() -> int:
