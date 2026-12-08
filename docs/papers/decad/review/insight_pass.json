@@ -1,47 +1,264 @@
 {
   "knowledge_points": [
-    {"term": "宏平均 F1", "plain": "先算每个疾病类别的 F1 再等权平均，稀有类别与常见类别权重相同。", "where": "sec:results", "needed_for": "主结果 52.1 与微平均 57.6 的差异；若不理解这一点，会误以为模型在稀有类别上也不错。"},
-    {"term": "报告适配", "plain": "用同一批 CT-报告对做直接图像到报告的有监督微调，不含任何中间任务。", "where": "sec:introduction", "needed_for": "判断落差是否只是适配不足；它是三级分解的对照基线。"},
-    {"term": "报告级诊断指标", "plain": "不让人读报告，而用分类器从生成文本里抽疾病标签，再与参考标签比。", "where": "sec:model", "needed_for": "理解为什么词表对齐会抬高指标，以及为什么需要抽取器验证数字。"},
-    {"term": "诊断评估", "plain": "由参考报告抽出的标准化疾病名列表，训练时放在报告之前作为中间监督目标。", "where": "sec:method", "needed_for": "Table 3 阶梯的第一跳，以及词表混杂这一替代解释。"},
-    {"term": "区域文本分解", "plain": "把整份报告拆成按解剖区域组织的诊断加描述子任务，视觉输入仍是整卷。", "where": "sec:method", "needed_for": "解释为什么它能在不改视觉输入的情况下再涨 1.9 到 6.4 个点。"},
-    {"term": "区域视觉分解", "plain": "把语言模型可见的视觉词元限制到当前区域对应的那一组。", "where": "sec:method", "needed_for": "解释它为何在现成模型上无效、在区域对齐编码器上有效。"},
-    {"term": "区域级图文对比预训练", "plain": "用器官掩码把空间特征聚成每个区域 32 个词元，再与该区域的报告描述做对比学习。", "where": "sec:model-3", "needed_for": "Table 3 中 41.6 到 52.1 那一跳成立的前提。"},
-    {"term": "常数基线", "plain": "对每个病种都回答是、完全不看图像的无脑策略。", "where": "sec:model-3", "needed_for": "判断落差是否反映真实视觉判别，而不只是肯定倾向。"},
-    {"term": "微平均与宏平均", "plain": "微平均按样本汇总，宏平均按类别汇总；类别不均衡时前者被常见类别主导。", "where": "sec:results", "needed_for": "理解为什么同一模型的两个平均值会差 5 个点以上。"},
-    {"term": "注意力份额", "plain": "解码器某位置分配给视觉词元的注意力权重之和，按头平均。", "where": "sec:results", "needed_for": "理解 14.4% 对 5.0% 这条机制证据的含义与局限。"},
-    {"term": "临床指标", "plain": "RaTEScore、RadGraph 与 GREEN，衡量报告的事实与实体关系质量，而不是疾病标签是否命中。", "where": "sec:datasets", "needed_for": "解释为什么诊断指标领先时这三项反而落后。"}
+    {
+      "term": "诊断-报告落差",
+      "plain": "同一个模型、同一批 CT、同一套疾病标签下，逐病种问答的宏平均 F1 高于从它自己写的报告里抽出的标签 F1，这个差值就是落差。",
+      "where": "sec:introduction",
+      "needed_for": "全文的靶子；没有这个测量，三级分解只是又一种微调配方。"
+    },
+    {
+      "term": "宏平均与微平均",
+      "plain": "宏平均先算每个类别的指标再等权平均，微平均把所有类别的真阳/假阳/假阴汇总后再算；前者放大稀有类别，后者被高频类别主导。",
+      "where": "sec:datasets",
+      "needed_for": "52.1 与 57.6 的差别、以及「精度饱和」只在微平均下成立这一判断。"
+    },
+    {
+      "term": "报告适配",
+      "plain": "用同一批 CT-报告对做直接图文有监督微调，不改任务形式；本文把它当作「常规补救」的基线。",
+      "where": "sec:introduction",
+      "needed_for": "所有分解增益都是相对它来算的。"
+    },
+    {
+      "term": "诊断分解",
+      "plain": "在报告前插入一段疾病名清单作为监督目标，训练时目标由参考报告抽取，推理时由模型自己生成。",
+      "where": "sec:method",
+      "needed_for": "第一级增益与注意力机制分析。"
+    },
+    {
+      "term": "区域文本分解",
+      "plain": "把一份报告按解剖区域拆成 K 个子任务，每个子任务仍是「先疾病数组、后区域描述」。",
+      "where": "sec:method",
+      "needed_for": "第二级增益、拼装副作用与推理成本。"
+    },
+    {
+      "term": "区域视觉分解",
+      "plain": "把语言模型可见的视觉词元从「所有区域的并集」换成「当前区域的 32 个词元」。",
+      "where": "sec:method",
+      "needed_for": "第三级在现成模型上失效、在对齐编码器上有效的条件性结论。"
+    },
+    {
+      "term": "软分配槽",
+      "plain": "用 32 个可学习的软掩码把区域内 N_o 个空间特征加权求和成 32 个定长词元，使不同大小的器官都能压成同样长度。",
+      "where": "sec:datasets",
+      "needed_for": "按区域限制可见集合在工程上可行。"
+    },
+    {
+      "term": "器官查询",
+      "plain": "每个器官一个可学习向量，对 32 个区域词元做注意力池化，得到用于图文对比的单个向量。",
+      "where": "sec:datasets",
+      "needed_for": "区域级对比预训练的对齐目标。"
+    },
+    {
+      "term": "InfoNCE",
+      "plain": "在同批次内把配对的图文对当正样本、其余当负样本做交叉熵，温度可学习；本文区域级与整图级各用一版。",
+      "where": "sec:datasets",
+      "needed_for": "编码器为什么带区域语义，以及整图版的多正样本处理。"
+    },
+    {
+      "term": "always-positive 常数基线",
+      "plain": "对每个病种一律答「有」，完全不看图，得到的宏平均 F1 是这套指标的地板。",
+      "where": "sec:model-3",
+      "needed_for": "判断落差里有多少只是肯定倾向。"
+    },
+    {
+      "term": "教师强制",
+      "plain": "用模型自己生成的输出序列做输入、逐位置回放，从而统计每个位置的注意力分配。",
+      "where": "sec:method",
+      "needed_for": "图 3 的注意力与召回曲线。"
+    },
+    {
+      "term": "RadGraph 与 GREEN",
+      "plain": "两个临床报告质量指标，前者比对实体-关系三元组，后者用大模型裁判给报告打误差分；都对重复实体与断裂关系敏感。",
+      "where": "sec:datasets",
+      "needed_for": "解释为什么诊断 F1 领跑而临床指标落后。"
+    }
   ],
   "detail_questions": [
-    {"question": "诊断评估为什么用生成式文本，而不是直接用分类器的标签当提示？", "answer": "作者要的是推理时不依赖外部标签，同时保留模型的证据组织能力；附录里用同一编码器的线性探针分类器做对照，分类器 F1 为 53.1，引导后得到 50.7，自回归自诊断得到 52.1，两者是精度与召回的交换。", "evidence": ["sec:method", "sec:method-2"], "status": "resolved"},
-    {"question": "五个现成模型微调时各自用什么参数效率设置？", "answer": "Merlin、HuluMed、Lingshu、RadSight 用低秩适配，秩 128、缩放 256；MedGemma 全参微调；CT-CHAT 用 LLaVA 式适配。全部只训 2 轮，学习率二乘十的负五次方。", "evidence": ["sec:datasets"], "status": "resolved"},
-    {"question": "为什么两个任务的落差要用不同的抽取路径来测，这不会引入偏差吗？", "answer": "问答是受限二分类，报告是长文本，两者只能各自用适合的抽取方式；作者用 RadBERT 对官方标签 F1 98.1 与 ModernBERT 宏平均 F1 95.3 说明误差有限，但没有做换抽取器后落差是否稳定的测试。", "evidence": ["sec:model", "sec:model-3"], "status": "partly"},
-    {"question": "为什么标准模型选 4B 的语言模型？", "answer": "论文未说明选型理由，只给出它用通用 Qwen3-4B，并把重点放在「没有医学问答预训练」这一属性上。", "evidence": ["sec:method-2"], "status": "not_stated"},
-    {"question": "四个胸部区域与十五个腹部区域是怎么定下来的？", "answer": "论文未说明划分依据，也没有做粒度消融；只给出每个区域对应的疾病数量。", "evidence": ["sec:datasets"], "status": "not_stated"},
-    {"question": "诊断评估文本有长度上限或截断策略吗？", "answer": "论文未说明评估段的长度上限，只说它列出阳性发现；而评估段长度会直接占用后续报告可用的上下文预算。", "evidence": ["sec:method"], "status": "not_stated"},
-    {"question": "Table 3 第一行的 15.9 与 Table 1 里 CT-CHAT 的 17.7 是同一件事吗？", "answer": "不是。Table 3 第一行是自建标准模型在区域级对齐编码器下的报告适配结果，Table 1 是五个现成模型的报告适配结果；两处数值接近属巧合，不能互相替代。", "evidence": ["sec:results", "sec:introduction"], "status": "resolved"},
-    {"question": "区域视觉分解在现成模型上为什么没有增益？", "answer": "作者的解释是这些模型的视觉表示没有做过区域级对齐，区域词元与区域文本之间没有建立对应；Table 3 的整图对齐组（46.9 掉到 46.0）支持这个解释，但那是作者自建编码器，不是现成模型的直接证据。", "evidence": ["sec:results", "sec:method"], "status": "partly"},
-    {"question": "腹部数据上为什么 Merlin 模型没有问答分数？", "answer": "论文未说明原因，表 2 中该列以短横留空，因此腹部落差实际只由 HuluMed 与 RadSight 两个模型支撑。", "evidence": ["sec:results"], "status": "not_stated"},
-    {"question": "为什么诊断指标领先，三个临床指标却都没领先？", "answer": "论文未说明原因，只写「保持竞争力」；一个可检验的推断是分区域拼装的报告牺牲了段间衔接与整体叙述，而 RadGraph 与 GREEN 对实体关系与叙述结构敏感。", "evidence": ["sec:results"], "status": "partly"},
-    {"question": "有没有做显著性检验或多次重复？", "answer": "论文未说明随机种子、重复次数或置信区间，所有数字来自单次训练，因此 0.1 到 0.5 个点的差异无法判断是否超出噪声。", "evidence": ["sec:results", "sec:method"], "status": "not_stated"},
-    {"question": "区域描述拼成完整报告时按什么顺序、如何避免重复？", "answer": "论文未说明拼装的顺序规则与去重方式，只说不含诊断评估段；这直接影响 RadGraph 这类结构化指标。", "evidence": ["sec:method-2"], "status": "not_stated"},
-    {"question": "五个模型的问答是否用同一提示模板？", "answer": "是。统一模板为「看这些 CT 切片，是否存在某疾病？回答是或否」，并且与报告评测使用同一批研究与同一批参考标签。", "evidence": ["sec:introduction"], "status": "resolved"},
-    {"question": "MedGemma 的问答宏平均 F1 只有 20.6，比常数基线 31.0 还低，作者怎么解释？", "answer": "作者在附录讨论了 CT-CHAT 与 HuluMed、RadSight 的常数落差，但没有单独讨论 MedGemma 低于常数基线这一情况；按表 13 的数字，它的精度 33.7 与召回 27.9 同时偏低，属于既不敢答是也没答对。", "evidence": ["sec:model-3", "sec:results"], "status": "partly"},
-    {"question": "诊断分解的增益在训练数据更少时是否仍成立？", "answer": "论文未说明数据量消融，只在标准模型上做了三级分解与监督覆盖率的消融，没有做训练集规模扫描。", "evidence": ["sec:results"], "status": "not_stated"}
+    {
+      "question": "诊断分解的损失函数论文写出来了吗？",
+      "answer": "没有。正文只给箭头与一句「在各自目标序列上做自回归负对数似然」，附录 C.2 重复了这句话。目标序列的格式要从图 6/7 的提示词反推：评估段是 JSON 数组、报告段是散文，两段串接后被同一套负对数似然监督。",
+      "evidence": [
+        "sec:method",
+        "sec:datasets"
+      ],
+      "status": "partly"
+    },
+    {
+      "question": "区域文本分解里每个区域的目标文本从哪来？",
+      "answer": "由 Qwen-Max 按图 4 的九条规则把参考报告切成互不丢失信息的区域段落，段落原文就是 r_z；疾病数组 a_z 由图 5 的提示词从同一段落抽出。",
+      "evidence": [
+        "sec:datasets"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "区域视觉限制的张量形状是什么？",
+      "answer": "器官掩码内的特征 X_o 是 N_o×256，两层感知机给出 N_o×32 的软分配，转置相乘得 32×256 的区域词元 Z_o。第三级只把 Z_o 交给语言模型，前两级给所有区域 Z_o 的并集。",
+      "evidence": [
+        "sec:datasets"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "每区域为什么是 32 个词元？",
+      "answer": "论文只写 M=32，没有给理由，也没有做 M 的消融。",
+      "evidence": [
+        "sec:datasets"
+      ],
+      "status": "not_stated"
+    },
+    {
+      "question": "五个现成模型没有分割分支，它们的词元怎么按区域切？",
+      "answer": "论文只说「让语言模型只能访问与请求区域相关的词元」，没有说明映射方式。这是第三级在现成模型上复现的最大障碍。",
+      "evidence": [
+        "sec:method",
+        "sec:introduction"
+      ],
+      "status": "not_stated"
+    },
+    {
+      "question": "为什么整图对齐的编码器加视觉分解会掉点？",
+      "answer": "整图对齐只用一个全局查询池化，词元不带区域语义；强行只给一块区域的词元等于抽走了它依赖的上下文，于是净效应为负。",
+      "evidence": [
+        "sec:results",
+        "sec:method"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "表 3 的整图对齐组为什么只有两行？",
+      "answer": "原表只给了「诊断 + 区域文本」与「再视觉分解」两行，没有报告适配行，也没有只开诊断的行。因此在同条件下无法比较两种编码器的主效应，只能比较交互。",
+      "evidence": [
+        "sec:introduction"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "诊断分解后落差就没了吗？",
+      "answer": "没有。按表 1 逐格对照，诊断分解后只有 MedGemma 与 Lingshu 反超各自问答分，CT-CHAT、HuluMed、RadSight 仍低于问答线；到加区域文本才有四个模型跨过，RadSight 始终未跨过。",
+      "evidence": [
+        "sec:introduction"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "Merlin 模型为什么没有问答数字？",
+      "answer": "表 2 的问答行里 Merlin 一栏印的是短横线，正文没有解释原因。因此腹部数据的落差只由 HuluMed 与 RadSight 两个模型支撑。",
+      "evidence": [
+        "sec:introduction"
+      ],
+      "status": "not_stated"
+    },
+    {
+      "question": "报告拼装时怎么排序、怎么去重？",
+      "answer": "论文只说「区域描述被拼装成完整报告」，没有给顺序规则，也没有给去重规则；而图 4 的提示词明确要求多器官陈述复制到每个相关器官，图 8 的输出里也确实出现了重复句。",
+      "evidence": [
+        "sec:method",
+        "sec:datasets"
+      ],
+      "status": "not_stated"
+    },
+    {
+      "question": "监督覆盖率那一节用的是哪个设置？",
+      "answer": "整图报告生成加诊断监督，不是区域分解设置。全覆盖那一行的 39.0/45.7/39.0 与表 3 第二行完全相同，说明两表属于同一实验族。",
+      "evidence": [
+        "sec:model-3",
+        "sec:introduction"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "分类器引导与自诊断只差在 F1 吗？",
+      "answer": "不止。分类器引导的宏平均 F1 是 50.7，但文本指标同时下滑：METEOR 21.6 对 26.3、BLEU-4 19.7 对 27.1、GREEN 37.6 对 42.0。代价比 P/R 交换更大。",
+      "evidence": [
+        "sec:method-2",
+        "sec:results"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "表 5 覆盖了几个疾病类别？",
+      "answer": "16 个，而评测本体是 18 类；缺的是淋巴结增大与医疗材料，恰好是表 9 里 F1 最低的两类（37.3 与 25.2）。",
+      "evidence": [
+        "sec:datasets"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "区域级对齐在腹部是全面更好吗？",
+      "answer": "不是。表 6 的 30 类里有 9 类变差，骨量减少从 95.2 掉到 69.5、腹水从 92.9 掉到 76.7；均值提升靠肾积水、肝脂肪变等局灶类别的大跳变。",
+      "evidence": [
+        "sec:datasets"
+      ],
+      "status": "resolved"
+    },
+    {
+      "question": "表 4 里前作的数字是怎么来的？",
+      "answer": "论文没有说明是引用原论文还是同协议复现，也没有给各方法的骨干与训练数据。这让 10.3 个点的领先幅度无法直接比。",
+      "evidence": [
+        "sec:results"
+      ],
+      "status": "not_stated"
+    }
   ],
   "challenges": [
-    {"claim": "五个医学视觉语言模型一致存在诊断-报告落差，差距主要在召回上。", "alternative": "落差主要是问答任务的肯定倾向与两套标签抽取路径的差异造成的，而不是「看得出、写不出」。", "separating_evidence": "逐模型的常数基线对照，加上换抽取器后落差是否稳定的测试；若某模型的观测落差与其常数落差接近，则该模型的落差不能被当作诊断能力被抑制的证据。", "in_paper": true, "verdict": "partly_supported"},
-    {"claim": "把诊断评估前置为报告条件能因果地提升报告级诊断指标。", "alternative": "中间监督把评估器使用的规范化词表注入报告，指标上升来自表述规范化，而不是模型看到了更多病灶。", "separating_evidence": "生成评估但不作为报告条件的消融、评估与图像随机错配的消融、换用不依赖词表的评估器重测。", "in_paper": false, "verdict": "not_separated"},
-    {"claim": "区域视觉分解的收益依赖区域级图文对齐。", "alternative": "差异来自两组编码器的预训练数据与辅助监督（区域组多了一个器官分割分支），而不是「对齐」这一属性本身。", "separating_evidence": "同等容量、同等数据、只改对齐目标的编码器对照；或用线性探针对两组编码器测区域可分性。", "in_paper": false, "verdict": "not_separated"},
-    {"claim": "完整方法在两个数据集上都取得当前最优表现。", "alternative": "胸部的领先部分来自与其他方法不同的评估口径与后处理，腹部的当前最优没有任何同表对照。", "separating_evidence": "在同一抽取器与同一推理配置下重跑全部基线；补齐腹部数据上的前作数字；多次随机种子给出方差。", "in_paper": false, "verdict": "not_separated"}
+    {
+      "claim": "诊断问答显著高于自由报告，说明模型的诊断能力被报告形式抑制。",
+      "alternative": "落差主要来自两种任务的形式差异：逐病种二选一把多标签问题拆成 18 个二分类，阈值可被单独调优；自由报告要先决定写什么，任何遗漏都算假阴。",
+      "separating_evidence": "在同一批标签上比较「打乱图像的问答 F1」与「正确图像的自由报告 F1」；若前者仍高于后者，说明落差里有与视觉无关的成分。",
+      "in_paper": true,
+      "verdict": "partly_supported"
+    },
+    {
+      "claim": "诊断分解关闭了落差。",
+      "alternative": "分解只是把评估段作为上下文，报告段在抄这份清单；分数提升来自把疾病名复制进报告，而不是诊断能力被唤起。",
+      "separating_evidence": "训练时给诊断监督但推理时不把评估作为条件；以及把评估替换成随机疾病名，测报告对错误清单的继承率。",
+      "in_paper": false,
+      "verdict": "not_separated"
+    },
+    {
+      "claim": "区域级对齐的编码器更好，所以区域视觉分解才有效。",
+      "alternative": "区域级编码器在同条件下其实更差（46.9 对 41.6），只是它与「只给本区域词元」这个接口配对时才占优；收益来自接口匹配，不是表示质量。",
+      "separating_evidence": "表 3 的两组同条件对照已经给出交互证据，但缺少整图组的报告适配行，因此无法分离编码器主效应。",
+      "in_paper": true,
+      "verdict": "partly_supported"
+    },
+    {
+      "claim": "监督覆盖率越高越好，精度先饱和、召回后上升。",
+      "alternative": "精度饱和只在微平均口径成立；宏平均精度从 37.6 单调升到 45.7，说明稀有类别的精度仍随覆盖改善。",
+      "separating_evidence": "把表 14 的微平均与宏平均两栏并排读，并报告逐类别随覆盖的变化。",
+      "in_paper": true,
+      "verdict": "partly_supported"
+    },
+    {
+      "claim": "完整 DeCAD 在 CT-RATE 与 Merlin 上取得当前最优。",
+      "alternative": "胸部的最优是在与其他方法不同的骨干、不同训练数据、可能不同评测脚本下取得的；腹部没有任何同表对照。",
+      "separating_evidence": "给出各方法的参数量、训练数据与统一复现结果；腹部补一张同表对比。",
+      "in_paper": false,
+      "verdict": "not_separated"
+    },
+    {
+      "claim": "视觉分解在现成模型上无效，是因为它们的表示没有区域语义。",
+      "alternative": "也可能是因为没有合法的词元到区域映射，实验里实际给的是退化切分（例如按位置均分），于是这一级根本没被真正执行。",
+      "separating_evidence": "公开五个模型的词元到区域映射实现，并做「随机切分」与「按掩码切分」的对照。",
+      "in_paper": false,
+      "verdict": "not_separated"
+    },
+    {
+      "claim": "临床指标落后是因为拼装牺牲了段间衔接。",
+      "alternative": "也可能只是因为拼装产生了重复陈述，而 RadGraph 与 GREEN 惩罚重复实体；这与「衔接」是两种不同的缺陷。",
+      "separating_evidence": "统计生成报告里的重复实体率，并与 RadGraph 分数做相关；或对拼装结果做去重后重测。",
+      "in_paper": false,
+      "verdict": "not_separated"
+    }
   ],
   "revisions": [
-    "把常数基线与打乱图像两条附录对照从深度分析末尾提到主结果之后，作为独立小节，并在核心观点速览里把落差结论改成「存在但强度因模型而异」。",
-    "新增一节说明五模型落差的异质性：CT-CHAT 的 13.6 对常数 13.2、MedGemma 的 20.6 低于常数 31.0，只有 HuluMed 与 RadSight 的落差超出常数策略。",
-    "把「词表对齐」这一替代解释写成独立小节，并明确写出缺失的两个对照（评估不作条件、评估与图像错配）。",
-    "在方法主线补入区域级预训练多了一个器官分割分支这一事实，并在深度分析里把它标为区域对齐与容量混淆的来源。",
-    "把 14 条细节追问中 7 条论文未说明的空白逐条写入局限，并各自说明它限制了哪个结论。",
-    "为深度分析补一条承接：诊断段解释机制、受控消融解释条件、覆盖与引导方式解释代价，三段构成一条从「为什么」到「多少代价」的链。",
-    "把各节开头的陈述句改为该节要回答的疑问，并在节末加一句指向下一节存在理由的桥接。"
+    "在关键结果新增一张五行对照表，逐模型列出问答分、最好的报告设置与其分数、是否跨过问答线，把「关闭了谁的落差」从结论变成可核对的事实。",
+    "在方法主线补一句 M=32 没有理由也没有消融，并在局限的未说明清单里登记。",
+    "在深度分析补一段「前作数字来源未说明、骨干与训练数据未对齐」，把最优主张的边界从腹部扩到胸部同表比较。",
+    "把「重复陈述」与「段间衔接」拆成两种不同的缺陷，并说明现有证据只支持前者。",
+    "在数据与任务定义补一句提示词本身没有消融与抽样校验，把标签构造的可靠性标成未验证。",
+    "为数据与任务定义、方法主线、我的笔记三节补节首疑问，并把宣告式过渡改成带因果的承接。",
+    "在局限的未说明清单补入 JSON 格式崩坏的处理方式与发生率。"
   ]
 }

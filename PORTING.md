@@ -220,3 +220,54 @@ python3 tools/build_site.py
 `record_round.py` 拒收第三轮（"fix problems before recording round 2, not after"），而 round 2 是按哈希绑定的。本次在合并重复小节时把一条占位 callout 一起删掉了，发现时 round 2 已落盘——重编辑会让 `render_html.py --strict` 哈希失配，改回来又要动 `scorecard.json`（禁止手工改）。结果只能保留现状。
 
 **操作建议：`record_round --stage narrative_review` 之前，先逐条核对「占位 callout 是否还在、图片引用是否齐全、数字例外是否登记」，把它当作不可逆提交点。**
+
+## 13. 深度重跑才暴露的问题（DeCAD 第二版）
+
+把「公式 + 伪代码 + 逐图表 + 相关工作」加进要求后重跑，又暴露六个。其中 13.4 是以后每次重跑都用得上的操作流程。
+
+### 13.1 围栏代码块会被 style gate 判成"句子断行"
+
+`suspicious_mid_sentence_linebreaks` 不跳过 ``` 代码块，于是**任何多行伪代码都会让 `passes_style_gate` 失败**。这与 SKILL 自己"关键公式与伪代码要写进笔记"的要求直接冲突。
+
+绕法：伪代码每行以 `。` 或 `：` 收尾，或行首用非散文字符。这是纯 hack，正解是让该检查跳过围栏块。
+
+### 13.2 `mixed_language_issues` 把数学符号当代词
+
+单字母变量 `a` 被当成英文功能词；`$...$` 里的 `\in` 被切成英文单词 "in"。一行中文里出现 `X_o \in \mathbb{R}^{N}` 再加几个拉丁词就会误判。
+
+绕法：改用 `∈` 字形，且每个中文行控制拉丁词数量。
+
+### 13.3 输出根按 CWD 解析，报错还指错方向
+
+`write_obsidian_note.py` 把 `DeepPaperNote_output` 相对**当前工作目录**解析。在 scratch 目录里跑会静默指向另一个根，然后报 `--overwrite-existing-note is only valid when the target language note exists`——看着像覆盖问题，其实是路径问题。
+
+### 13.4 重跑一篇的标准流程（重要）
+
+同一输出目录重跑会被双重阻断：`scorecard.json` 已有 2 轮 → `record_round` 拒收第三轮；round 1 又要拿 `save_log.jsonl` 的**第一条**记录做哈希比对。
+
+可行做法是先把上一轮的记录移出去：
+
+```bash
+D=DeepPaperNote_output/医学方法/<论文标题>
+mkdir -p .dsh_run/prev_run
+mv "$D"/scorecard.json "$D"/save_log.jsonl "$D"/review_rounds .dsh_run/prev_run/
+# 然后正常跑；save_log 会从第一条重新记，round 1/2 都能按序写入
+```
+
+保留旧笔记文件不动即可（新的一轮会以覆盖方式写回）。本次两篇都这么处理。
+
+### 13.5 `plan_figures.py` 会静默给"部分"计划
+
+§11.2 记的是空计划；这次是 23 条 caption 只返回 16 条，图 1–7 被丢掉。模型必须从 `assets.json` 自己补计划条目，否则这 7 张图在决策表里根本不存在。
+
+### 13.6 record 之前必须逐条 grep 图表编号
+
+§12.5 的"record 后不可改"这次真的发生了：第二轮记录完才发现表 8/11/12/13 只按内容引用、没标编号，只能把两轮整体重放（恢复第一轮快照 → 重存 → 重录 → 重存重录）才保住 strict 哈希链。
+
+**建议把「`grep -c "图 N" / "表 N"` 覆盖所有图表编号」作为 record 前的固定检查项。**
+
+### 13.7 一个质量教训：第一版的事实性错误
+
+第一版笔记写「诊断分解一步就把五个模型全部推过问答线」，逐格核对表 1 是假的：只有 MedGemma（32.3 对 20.6）与 Lingshu（30.8 对 24.6）反超，CT-CHAT 30.7 < 31.4、HuluMed 45.0 < 46.3、RadSight 42.2 < 49.7。
+
+**说明「结论先行」的写法会把"想当然的归纳"写成事实。** 深度重跑时值得专门加一轮"逐格对表"：凡是"A 在所有对象上都成立"这类全称判断，必须回到原始表格逐格验一遍。

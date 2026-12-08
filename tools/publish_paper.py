@@ -29,7 +29,7 @@ REPO_BLOB = "https://github.com/CVI-yangwn/Med-Methods/blob/main/"
 REVIEW_FILES = ("scorecard.json", "insight_pass.json", "insight_lint.json",
                 "report_lint.json", "number_exceptions.json", "grounding_lint.json",
                 "final_quality_review.json", "final_readability_review.json",
-                "save_log.jsonl")
+                "note_lint_final.json", "note_number_lint.json", "save_log.jsonl")
 
 # The skill's own renderer and Markdown minifier: reuse them instead of keeping
 # a second copy of the theme or a second Markdown dialect.
