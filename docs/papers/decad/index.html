@@ -64,8 +64,30 @@ footer{text-align:center;color:var(--mut);font-size:.82em;padding:40px 0 60px}
 #lb img{max-width:94vw;max-height:92vh;background:#fff;border-radius:8px}
 @media(max-width:640px){.hero h1{font-size:1.5em}.card{padding:18px}}
 @media print{.nav,#lb{display:none}section.blk{padding-top:20px}}
+</style><style>
+.prose{font-size:1.02em;line-height:1.9;margin-top:8px}
+.prose h3.note-sec{margin:38px 0 14px;font-size:1.32em;padding-bottom:9px;border-bottom:1px solid var(--bd)}
+.prose h3.note-sec:first-child{margin-top:14px}
+.prose h4{margin:26px 0 10px;font-size:1.1em;color:var(--ac)}
+.prose h5{margin:20px 0 8px;font-size:1em}
+.prose p{margin:13px 0;color:var(--tx2)}
+.prose ul,.prose ol{margin:13px 0;padding-left:24px;color:var(--tx2)}
+.prose li{margin:7px 0}
+.prose strong{color:var(--tx)}
+.prose table{width:100%;border-collapse:collapse;margin:18px 0;font-size:.92em}
+.prose th,.prose td{border:1px solid var(--bd);padding:8px 11px;text-align:left;vertical-align:top}
+.prose th{background:color-mix(in srgb,var(--ac) 8%,transparent);font-weight:700}
+.prose figure{margin:22px 0}
+.prose img{max-width:100%;border-radius:10px;cursor:zoom-in}
+.prose figcaption{margin-top:7px;color:var(--mut);font-size:.85em;line-height:1.7}
+.prose .math{overflow-x:auto;padding:10px 0;color:var(--tx)}
+.prose code{background:color-mix(in srgb,var(--tx) 10%,transparent);padding:1px 5px;border-radius:4px;font-size:.9em}
+.prose pre{background:color-mix(in srgb,var(--tx) 8%,transparent);padding:14px 16px;border-radius:10px;overflow-x:auto}
+.prose pre code{background:none;padding:0}
+.prose blockquote{border-left:3px solid var(--ac);margin:16px 0;padding:4px 16px;color:var(--mut)}
+.prose .ph{border:1px dashed var(--bd);border-radius:10px;padding:12px 14px;color:var(--mut);margin:18px 0}
 </style></head><body>
-<nav class="nav"><b>图文解读</b><a href="#overview">概览</a><a href="#content">正文</a><a href="#takeaways">核心收获</a><a href="#analysis">批判分析</a><a href="#history">自查记录</a><span class="sp"></span><button id="tg" type="button"></button></nav>
+<nav class="nav"><b>图文解读</b><a href="#overview">概览</a><a href="#content">正文</a><a href="#takeaways">核心收获</a><a href="#analysis">批判分析</a><a href="#full">精读全文</a><a href="#history">自查记录</a><span class="sp"></span><button id="tg" type="button"></button></nav>
 <div class="wrap">
 <section class="blk hero" id="overview"><h1>问得出、写不出：用三级分解补上 3D CT 报告的诊断落差</h1>
 <div class="sub">Decompose and Describe: Narrowing the Diagnosis-to-Report Gap in 3D CT Report Generation</div>
@@ -111,7 +133,174 @@ footer{text-align:center;color:var(--mut);font-size:.82em;padding:40px 0 60px}
 <section class="blk" id="analysis"><h2 class="sec">批判分析</h2><div class="desc">独立于作者叙述的评价</div><div class="grid3">
 <div class="box ok"><h4>优点</h4><ul><li>测量协议干净：同批样本、同标签、同指标，只换任务形式。</li><li>受控消融到位：同一编码器、同一训练对，只改三级开关，还横切了两种对齐方式。</li><li>负结果写进主文：区域视觉分解在现成模型上无效被如实报告，并用来引出表示对齐的讨论。</li><li>落地价值明确：前两级分解不改架构，可嫁接到已有模型。</li></ul></div><div class="box bad"><h4>不足</h4><ul><li>词表对齐与真实诊断增益没有分离，缺少两个关键对照。</li><li>单次训练，没有随机种子、重复次数或置信区间，0.1 到 0.5 个点的差异无法判断是否超出噪声。</li><li>问答侧是零样本官方检查点，报告侧是微调后的方法，训练预算不对等。</li><li>腹部数据的当前最优没有与前作同表比较。</li><li>三个临床指标均未领先，正文只用一句「保持竞争力」带过。</li></ul></div><div class="box q"><h4>开放问题</h4><ul><li>生成评估但不作为报告条件时，宏平均 F1 还能保住多少？</li><li>在同等微调预算下也训练一个问答版本，落差会缩小到多少？</li><li>把区域划分从固定解剖区换成数据驱动聚类，弥漫性病变的表现会变好还是变差？</li><li>补齐腹部数据上的前作数字后，当前最优的主张是否仍成立？</li></ul></div></div></section>
 <section class="blk" id="history"><h2 class="sec">自查记录</h2><div class="desc">第 1 轮评原流程生成的笔记，第 2 轮评多轮思考和叙事修改之后的笔记与文稿；第 1 轮在改动前记录，两轮都附当时笔记和文稿的哈希。分数是模型自评，不是外部评审</div><div class="round"><div class="h"><span>第 1 轮 · 原流程笔记 · 笔记 590e8510</span><span class="s">8.4 分</span></div><p>第一轮按原始流程保存的笔记：证据链完整（落差测量→数据与本体→三级分解→主结果→机制→边界），关键数字与超参齐全，机制流程可复述。扣分集中在叙事与导航：多数小节以陈述句开头而不是读者会问的疑问，小节之间缺少因果承接，部分数字后没有紧跟所以呢；章节未编号；对替代路线新在哪里的描述部分依赖作者自述；对落差强度的检验只写了两条，没有把常数基线与打乱图像升格为独立结论。</p><div class="dims"><span>D1 <b>9</b></span><span>D2 <b>9</b></span><span>D3 <b>9</b></span><span>D4 <b>9</b></span><span>D5 <b>8</b></span><span>D6 <b>8</b></span><span>D7 <b>7</b></span><span>D8 <b>8</b></span><span>D9 <b>6</b></span></div><div class="gates">硬性检查 H1:pass H2:pass H3:pass H4:pass</div><ul style="margin:8px 0 0 1.2em;font-size:.86em;color:var(--tx2)"><li>执行 Insight Pass 三轮：知识要点、细节追问、对四条核心主张的最强替代解释检验</li><li>把细节追问里的 not_stated 空白逐条写入局限并标注论文未说明</li><li>重写各节开头，使每节先给出该节要回答的疑问或张力</li><li>为 52.1、39.4、14.4 三处关键数字补所以呢</li><li>在小节之间加入带因果的承接句，替换宣告式过渡</li><li>把常数基线与打乱图像两条对照的结论提到与主结果同级</li><li>统一全篇为论文未说明措辞</li></ul></div><div class="round"><div class="h"><span>第 2 轮 · 叙事与多轮思考后 · 笔记 3f056e8c · 文稿 3c214f9f</span><span class="s">9.0 分</span></div><p>第二轮在 Insight Pass（11 个知识要点、15 条细节追问、4 条反向检验）之后重写：把常数基线与打乱图像两条对照升格为独立小节并给出逐模型分解，新增词表对齐这一替代解释与两条缺失对照，补入器官分割分支带来的混淆，把七条论文未说明的空白写进局限，各节改为先给疑问再给证据并加因果承接。评分后仍发现三处结构空缺（数据、方法、我的笔记三节缺少节首疑问），已补齐并重新过 lint 与保存。仍有不可修复的限制：单次训练且无方差、问答侧为未微调的官方检查点、腹部数据缺少前作同表对照、三个临床指标未领先，这些是原文设计所限，笔记层面无法补齐；三个临床指标落后的机制解释目前只是可检验推断。D7 未给满分是因为笔记沿用固定中文节名、无法像网页那样编号，只能靠小节顺序与承接导航。</p><div class="dims"><span>D1 <b>9</b></span><span>D2 <b>9</b></span><span>D3 <b>9</b></span><span>D4 <b>9</b></span><span>D5 <b>9</b></span><span>D6 <b>9</b></span><span>D7 <b>8</b></span><span>D8 <b>9</b></span><span>D9 <b>9</b></span></div><div class="gates">硬性检查 H1:pass H2:pass H3:pass H4:pass</div></div></section>
-</div><footer>由 DeepPaperNote 生成 | 2026-12-08</footer>
+<section class="blk" id="full"><h2 class="sec">精读全文</h2><div class="desc">12 节完整笔记，未经压缩</div><div class="prose">
+<h3 class="note-sec">核心信息</h3>
+<ul><li>标题：Decompose and Describe: Narrowing the Diagnosis-to-Report Gap in 3D CT Report Generation</li><li>标题翻译：分解与描述：缩小 3D CT 报告生成中的诊断-报告落差</li><li>作者：Zhisong Wang、Wanxing Chang、Weiwei Cao、Fenghe Tang、Bowen Shi、Ruifeng Yuan、Yong Xia、Jianpeng Zhang（前两位为共同第一作者，Yong Xia 与 Jianpeng Zhang 为通讯作者）</li><li>机构：阿里巴巴 DAMO Academy；Hupan Lab（杭州）；宁波市第二医院放射科；西北工业大学；江苏省多模态数字孪生技术重点实验室</li><li>发表时间：2026 年 11 月 23 日（arXiv 预印本 v1）</li><li>发表渠道：arXiv 预印本（cs.CV），30 页含附录，9 幅图、14 张表</li><li>arXiv：2611.30458</li><li>论文链接：https://arxiv.org/abs/2611.30458</li><li>数据 / 资源：CT-RATE 与 Merlin 两个公开 3D CT-报告配对数据集，沿用官方划分；报告侧标签抽取使用 RadBERT 与自训的 ModernBERT</li><li>论文类型：AI 方法（3D CT 报告生成 / 医学视觉-语言）</li></ul>
+<h3 class="note-sec">原文摘要翻译</h3>
+<p>自动化 3D CT 报告生成可以支撑放射科工作流，但医学视觉-语言模型常常在生成的报告中遗漏诊断发现。本文追问：这些模型的诊断能力是否能延续到自由形式的报告写作中。</p>
+<p>在五个医学视觉-语言模型上，诊断问答的宏平均 F1 高于由同一批 CT 研究生成、并在同一批疾病类别上评估的报告。作者把这种依赖任务的差异称为诊断-报告落差。</p>
+<p>常规的报告适配能改善多数模型的报告表现，但并没有关闭这一落差。为研究并缩小该落差，作者提出 DeCAD，在诊断、区域文本与区域视觉三个层级上渐进地分解 CT 报告生成。</p>
+<p>模型先识别阳性发现再撰写报告，把诊断与描述组织成区域任务，并把每个任务限制在对应区域的视觉词元上。</p>
+<p>诊断分解与区域文本分解在五个模型上都提升了报告级诊断表现，而区域视觉分解带来的额外增益有限。在一个没有经过医学问答预训练的标准视觉语言模型上，前两级分解依然有效；当编码器经过区域级对比预训练后，区域视觉分解也能带来进一步增益。</p>
+<p>完整的 DeCAD 在 CT-RATE 与 Merlin 上取得当前最优表现。分析显示，与报告适配相比，诊断阶段对 CT 视觉词元的注意力更强，诊断输出与最终报告对参考阳性发现的召回也更高。</p>
+<p>这些结果表明，显式地组织诊断可以改善诊断性报告，并有助于缩小诊断-报告落差。</p>
+<h3 class="note-sec">创新点</h3>
+<ol><li><strong>把「报告写得不准」重新定义成一个可对齐测量的任务差异。</strong> 此前工作大多直接比较报告质量，本文把同一批 CT、同一套疾病标签、同一套指标固定住，只改任务形式。落差由此变成一个可复现的数字，而不是印象。</li><li><strong>用三级分解在不改架构的前提下提升报告诊断性。</strong> 诊断前置、区域文本、区域视觉依次叠加，每一级只改训练目标或输入可见范围，不动视觉编码器。对已经部署了某个医学视觉语言模型的团队，这意味着不必重训底座。</li><li><strong>给出「视觉侧改造要看表示是否已对齐」的横切证据。</strong> 同一模型内，区域级图文对齐下加视觉分解从 41.6 涨到 52.1，整图对齐下反而从 46.9 掉到 46.0。这条对照把常见的「加模块就涨点」叙事变成了有条件的结论。</li><li><strong>把负结果写进主文。</strong> 区域视觉分解在五个现成模型上几乎无效，作者没有把它藏进附录，而是用它引出表示对齐的讨论。这种写法比再报一个最优分数更有信息量。</li></ol>
+<h3 class="note-sec">一句话总结</h3>
+<p>作者先在五个医学视觉语言模型上量出「问得出、写不出」的诊断-报告落差，再用诊断前置加区域分解把报告级诊断宏平均 F1 推到 CT-RATE 的 52.1%，同时明确报告区域视觉分解在现成模型上无效。</p>
+<h3 class="note-sec">研究问题</h3>
+<h4>能答对是非题，为什么不等于会写报告</h4>
+<p>这里要回答的疑问是：一个模型在被逐病种追问时答得对，为什么在自由写报告时会漏掉同一个发现？</p>
+<p>放射科报告的核心不是流畅的句子，而是「哪些异常存在」。一个模型可以在被问到「有没有肺结节」时答对，却在写整份报告时把结节漏掉。</p>
+<p>这两种输出对模型的要求并不相同：前者是受限的二分类，后者要在一次长文本生成里自行决定写什么、写多细、按什么顺序写。</p>
+<p>作者用一个很直接的实验把这个怀疑变成测量：同一批 CT、同一批疾病类别、同一批参考标签，一次问有没有某个病，一次让它写报告，再从报告里抽疾病标签。五个模型上，问出来的分数都更高，差值从 6.9 到 25.0 个点。</p>
+<p>这个结果的含义比「报告不够准」更具体：<strong>模型的视觉表示里已经有这些信息，问题出在生成过程没有把它们唤出来。</strong> 于是论文的靶子从提升诊断能力转向改变唤起方式。</p>
+<h4>为什么选择分解，而不是换更大的模型</h4>
+<p>如果落差来自能力不足，正确做法是换更大、更强、医学预训练更充分的底座。作者反过来选了一条更便宜的路：不动架构，只改动「先做什么、后做什么、看得见什么」。</p>
+<p>这个选择的依据来自落差的结构。落差主要在召回上：HuluMed-7B 的问答召回为 87.2%，同一模型直接写报告只有 15.4%。召回低意味着漏掉已知存在的发现，而不是写错，这更像「没被要求写」而不是「看不出来」。</p>
+<p>于是三级分解对应三种要求：先明确要求它列出阳性发现（诊断级），再要求它按解剖区域分别说清（文本级），最后要求它只看该区域的视觉证据（视觉级）。前两级是纯监督信号的重组，第三级才动输入。</p>
+<h4>一个必须先说清的边界</h4>
+<p>这套设计的全部结论都建立在报告级诊断指标上，而这个指标是从生成文本里抽标签得到的间接测量。抽标签的模型对规范化疾病名更敏感，而 DeCAD 恰好训练模型先输出疾病清单。</p>
+<p>这个方向一致不是巧合，后文的深度分析会专门检验它。</p>
+<h4>核心观点速览</h4>
+<ul><li><strong>主张</strong>：医学视觉语言模型的诊断能力在自由报告里被抑制，落差是任务形式问题；但落差的真实性在五个模型上并不一致。</li><li><strong>三个动作</strong>：量出落差（同批 CT、同标签、同指标）→ 诊断前置（先列阳性发现再写报告）→ 按区域拆任务并裁视觉词元。</li><li><strong>头条结果</strong>：五个现成模型上加诊断分解，报告级宏平均 F1 涨 5.0 到 13.0 个点；标准视觉语言模型上三级全开从 15.9 走到 52.1，超过最强前作 10.3 个点。</li><li><strong>边界</strong>：诊断指标只有 18 类与 30 类两套本体、靠文本抽取器间接测量、没有专家盲评；三个临床指标都没超过最好前作。</li></ul>
+<h3 class="note-sec">数据与任务定义</h3>
+<p>这一节要确定三件事：评哪些模型、用哪套疾病本体、指标从哪来。三者共同决定了后面所有数字能不能互相比。</p>
+<h4>两个数据集与两套疾病本体</h4>
+<p>CT-RATE 提供 25,692 例非增强胸部 CT、来自 21,304 名病人，配有放射科报告与 18 个胸部异常类别。Merlin 提供 25,494 例腹部 CT 与报告，作者取其中 30 个常见影像发现作为诊断本体。两者都沿用官方划分。</p>
+<p>区域划分是分解的骨架。胸部数据上划四个区域（肺、心、主动脉与纵隔、食管），得到 66 条区域-疾病分配、64 个唯一疾病名，其中肺占 42 条。腹部数据扩到 15 个解剖区域、110 个区域级标签，另有 10 个检查级标签，共 120 个唯一疾病名。</p>
+<p>区域与本体是怎么来的？作者用一个大模型做了两段处理：先把报告按解剖区域拆成互不丢失信息的段落，再从每个段落里抽取显式阳性发现并归一化成标准疾病名。</p>
+<p>抽取规则明确排除否定与不确定表述。例如「提示感染的磨玻璃影」只抽磨玻璃影这个发现，不抽感染。</p>
+<div class="tbl"><table><thead><tr><th>数据集</th><th>检查数</th><th>病人数</th><th>诊断类别</th><th>区域数</th><th>标签规模</th></tr></thead><tbody><tr><td>CT-RATE</td><td>25,692</td><td>21,304</td><td>18</td><td>4</td><td>66 条分配、64 个唯一名</td></tr><tr><td>Merlin</td><td>25,494</td><td>未单列</td><td>30</td><td>15</td><td>110 个区域级 + 10 个检查级</td></tr></tbody></table></div>
+<h4>评测对象与三项指标族</h4>
+<p>胸部 CT 上评五个模型：CT-CHAT、MedGemma、Lingshu、HuluMed 与 RadSight，全部使用官方检查点与各自的原始预处理。</p>
+<p>腹部 CT 上评三个模型：Merlin、HuluMed 与 RadSight，评测流程与胸部一致。</p>
+<p>指标分三族。诊断族是宏平均的 F1、精度与召回，主指标为宏平均 F1。宏平均意味着 18 个类别等权，稀有类别与常见类别一样重，因此一个模型可以在常见类别上很准却被稀有类别拖住。</p>
+<p>文本族用 METEOR 与 BLEU-4；临床族用 RaTEScore、RadGraph 与 GREEN，其中 GREEN 采用官方评测器。</p>
+<h4>关键一步：标签怎么从报告里抽出来</h4>
+<p>诊断指标不是人评的，是抽出来的。胸部数据用一个公开的 RadBERT 分类器，腹部数据用一个自训的 ModernBERT。</p>
+<p>作者对两个抽取器都做了验证：RadBERT 对官方标签的 F1 为 98.1%、精度 99.4%、召回 96.9%；ModernBERT 在留出集上宏平均 AUC 为 98.8%、宏平均 F1 为 95.3%。</p>
+<p>这组数字是全文可比性的地基。若抽取器误差大，问答与报告之间的落差就可能只是两种抽取路径的差异。作者用 98.1% 与 95.3% 说明误差有限，但这两个数字只证明抽取器与官方标签一致，不证明它对不同措辞风格同样中立。后文会回到这一点。</p>
+<p>数据与度量定好之后，剩下的问题是怎么把「先诊断后描述」写进训练目标。</p>
+<h3 class="note-sec">方法主线</h3>
+<p>这里要看清的是：三级分解在训练目标与输入上各自动了什么，以及改动小到什么程度还敢说「不改架构」。</p>
+<h4>三级分解：每一级只改一件事</h4>
+<p>直接把 CT 映射成报告，是最朴素的做法。诊断分解在这一步中间插入一个诊断评估，要求模型先列阳性发现、再写报告：</p>
+<p>$$x \rightarrow a \rightarrow r$$</p>
+<p>训练时诊断评估的目标由参考报告里的阳性发现构成，格式是标准化疾病名的列表；推理时由模型自回归生成，不注入任何外部标签。架构、视觉输入、训练对、报告目标全部不变，唯一新增的是这个中间监督。</p>
+<p>区域文本分解把整份报告拆成按解剖区域组织的子任务，保留「先诊断后描述」的顺序：</p>
+<p>$$(x, q_z) \rightarrow a_z \rightarrow r_z, \quad z \in \mathcal{R}$$</p>
+<p>这一步让每个任务的搜索空间从一整份报告缩到一个区域，视觉输入仍是整卷。最后一级区域视觉分解不改文本目标，只把语言模型可见的视觉词元限制到该区域对应的那一组。</p>
+<div class="tbl"><table><thead><tr><th>级别</th><th>改训练目标</th><th>改输入可见范围</th><th>主要代价</th></tr></thead><tbody><tr><td>诊断分解</td><td>是，加入评估序列</td><td>否</td><td>推理多生成一段文本</td></tr><tr><td>区域文本分解</td><td>是，按区域切分目标</td><td>否</td><td>推理按区域多次调用</td></tr><tr><td>区域视觉分解</td><td>否</td><td>是，只给该区域词元</td><td>需要区域定位与词元选择</td></tr></tbody></table></div>
+<figure class="fig"><img src="images/page_005_fig_figure_2_review.png" alt="图 2 三级分解示意" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Fig 2。① 诊断分解先生成评估；② 加区域文本分解后按肺、心、主动脉依次诊断再描述；③ 加区域视觉分解后每个任务只看到本区域词元。</figcaption></figure>
+<p>图中三栏的顺序就是训练的开关顺序。第一栏里诊断与描述共享同一组整卷视觉词元；第二栏里文本侧按区域分叉、视觉侧不变；第三栏才把视觉侧也按区域切开。<strong>这个「先改文本、再改视觉」的顺序，是后文能把两者分开归因的前提。</strong></p>
+<h4>标准视觉语言模型复现平台</h4>
+<p>为了让三级分解能在没有医学问答预训练的模型上被检验，作者搭了一个标准模型：3D ResNet-18 视觉编码器、一个投影层、一个通用 Qwen3-4B 语言模型。</p>
+<p>训练分两阶段。第一阶段用区域级图文对比学习预训练视觉编码器：先用辅助分割分支拿到器官掩码，把掩码内的空间特征用 32 个软分配槽聚成 32 个区域级词元，再用器官级查询向量与报告里该区域的描述做对比。第二阶段冻结编码器，只训投影层与语言模型。</p>
+<p>对比预训练本身也做了消融：区域级对齐的编码器零样本 AUC 为 78.9（胸部）与 82.4（腹部），整图对齐为 74.4 与 76.2。这个差距是后文解释视觉分解何时有效的关键前提。</p>
+<h4>训练细节</h4>
+<div class="tbl"><table><thead><tr><th>项目</th><th>现成模型微调</th><th>标准模型</th></tr></thead><tbody><tr><td>轮数</td><td>2 轮</td><td>预训练 10 轮 + 微调 5 轮</td></tr><tr><td>学习率</td><td>$2\times10^{-5}$</td><td>预训练峰值 $1\times10^{-4}$，微调 $2\times10^{-5}$</td></tr><tr><td>调度</td><td>余弦，预热 0.03</td><td>余弦，预热 0.03</td></tr><tr><td>批大小</td><td>每卡 1，累积 8 步</td><td>每卡 1，累积 8 步</td></tr><tr><td>参数高效</td><td>LoRA 128 与 256；MedGemma 全参微调</td><td>投影层 + 全语言模型</td></tr><tr><td>硬件</td><td>未单列</td><td>4 节点共 32 张 H20 96GB</td></tr><tr><td>输入</td><td>各模型原生管线</td><td>112×256×352 与 96×256×384</td></tr></tbody></table></div>
+<p>体数据强度裁剪到 [−1000, 1000] 亨氏单位后线性映射到 [0, 1]。现成模型的微调只训 2 轮、学习率 $2\times10^{-5}$，腹部两模型与 HuluMed、Lingshu、RadSight 用低秩适配，CT-CHAT 用 LLaVA 式适配。</p>
+<h4>机制流程</h4>
+<ol><li><strong>输入与视觉编码</strong>：输入 3D CT 体数据，视觉编码器输出整卷词元或按区域分组的 32 个区域词元，投影层把它们映射进语言模型嵌入空间。</li><li><strong>诊断生成</strong>：语言模型以「列出明显存在的疾病」为指令自回归生成诊断评估，输出是一串标准化疾病名；该段作为纯文本进入上下文。</li><li><strong>区域化描述</strong>：对每个区域，模型在区域诊断之后再生成该区域的描述；若开启视觉分解，此步只能看到该区域的视觉词元。</li><li><strong>报告拼装与评测</strong>：把各区域描述按顺序拼成完整报告，中间评估段不计入评测文本；报告经抽取器转成疾病标签后与参考标签比对。</li></ol>
+<p>三级分解的开关都在训练目标与可见范围上，不动一个参数。接下来要看这套开关在真实数据上各值多少。</p>
+<h3 class="note-sec">关键结果</h3>
+<p>这一节要判断三件事：落差有多大、报告侧微调能不能补上、以及三级分解各自贡献多少。判断的顺序按证据强度排，先看现象再看机制。</p>
+<h4>落差有多大，落在哪个指标上</h4>
+<figure class="fig"><img src="images/page_002_fig_figure_1_review.png" alt="图 1 诊断-报告落差" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Fig 1。① 同一 CT 上诊断问答答对肺气肿，自由报告却漏写；② 五个模型的问答与自由报告宏平均 F1 差值。</figcaption></figure>
+<p>左侧面板是一个具体例子：模型对「是否有肺气肿」答是，但它写的报告里没有肺气肿这一句。右侧把这件事量化：五个模型的问答分数都高于自由报告，差值为 13.6、6.9、17.5、25.0、15.1 个点。</p>
+<p>所以呢：落差不是个别模型的问题，而是跨模型一致的现象。落差最大的 HuluMed-7B 恰好也是问答绝对分较高的模型之一，说明<strong>基础诊断能力越强，被报告形式抑制得越多</strong>。</p>
+<h4>落差在五个模型上不是同一种东西</h4>
+<p>上面这条结论有一个必须立刻补上的漏洞：如果模型在问答里本来就爱答是，那么「问答分数高」可能只是肯定倾向，而不是诊断能力。</p>
+<p>作者在附录做了这个对照。对每个病种都答是、完全不看图，宏平均 F1 就能到 31.0，比五个模型的直接报告分数都高，只有 RadSight 的 34.6 超过它。</p>
+<p>把常数基线的落差与观测落差逐模型对齐，图景立刻分化：CT-CHAT 的 13.6 对 13.2，几乎相等；MedGemma 的问答分数 20.6 甚至低于常数基线 31.0，观测落差 6.9 小于常数落差 17.3；HuluMed 的 25.0 对 9.7；RadSight 的 15.1 对负 3.6。</p>
+<p>所以呢：<strong>五个模型里只有两个的落差不能被常数策略复现。</strong> 对 CT-CHAT 与 MedGemma，「问答更强」有一部分只是更爱答是；对 HuluMed 与 RadSight，落差才更像真实的看得出、写不出。这个分化在后面还会再算一次账。</p>
+<h4>报告侧微调补上了多少</h4>
+<p>先看最朴素的补救：用同一批 CT-报告对做直接有监督微调，即报告适配。微调确实有效，Lingshu 从 7.1 涨到 21.5，HuluMed 从 21.3 涨到 37.7。</p>
+<p>但五个模型微调后仍全部低于自己的问答分数。作者特别点出 HuluMed 还差 8.6 个点。这意味着「报告写得不好是因为没适配报告任务」这个解释只能解释一部分。</p>
+<div class="tbl"><table><thead><tr><th>设置</th><th>CT-CHAT</th><th>MedGemma</th><th>Lingshu</th><th>HuluMed</th><th>RadSight</th></tr></thead><tbody><tr><td>诊断问答</td><td>31.4</td><td>20.6</td><td>24.6</td><td>46.3</td><td>49.7</td></tr><tr><td>直接报告</td><td>17.8</td><td>13.7</td><td>7.1</td><td>21.3</td><td>34.6</td></tr><tr><td>报告适配</td><td>17.7</td><td>19.8</td><td>21.5</td><td>37.7</td><td>37.2</td></tr><tr><td>诊断分解</td><td>30.7</td><td>32.3</td><td>30.8</td><td>45.0</td><td>42.2</td></tr><tr><td>加区域文本</td><td>36.6</td><td>34.2</td><td>33.4</td><td>51.4</td><td>45.8</td></tr><tr><td>加区域视觉</td><td>35.7</td><td>34.3</td><td>33.9</td><td>49.9</td><td>46.4</td></tr></tbody></table></div>
+<figure class="fig"><img src="images/page_005_fig_table_1_review.png" alt="表 1 胸部数据对齐评测" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Table 1。胸部数据上五个模型在六种设置下的 F1、精度与召回。</figcaption></figure>
+<p>表里有两件事值得记住。第一，诊断分解一步就把五个模型全部推过问答线（CT-CHAT 30.7 对 31.4 接近，其余都反超），说明落差可以被监督信号补上。第二，区域视觉分解这一列几乎没有增益，HuluMed 甚至回落 1.5 个点。</p>
+<h4>腹部 CT 上同样成立吗</h4>
+<p>腹部数据上结论方向一致，但样本更薄：只有三个模型，且 Merlin 模型本身没有问答数字，所以落差在腹部数据上实际只由两个模型支撑。</p>
+<p>HuluMed 在腹部数据上从问答的 17.3% 掉到直接报告的 3.8%，召回从 78.1% 掉到 4.0%，跌幅比胸部更极端。加诊断分解后回到 16.5%，加区域文本到 23.9%，已经超过它自己的问答分数。</p>
+<figure class="fig"><img src="images/page_006_fig_table_2_review.png" alt="表 2 腹部数据对齐评测" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Table 2。腹部数据上三个模型在六种设置下的 F1、精度与召回。</figcaption></figure>
+<h4>换一个没有医学问答预训练的模型</h4>
+<p>这是全文最干净的实验：换成自建的标准模型，编码器、语言模型初始化、训练对全部固定，只改三级分解的开关。胸部数据上宏平均 F1 依次为 15.9、39.0、41.6、52.1；第一跳就补了 23.1 个点。</p>
+<p>同样的阶梯在腹部数据上复现：16.6、23.2、34.1、39.4。差别在于腹部数据上区域文本分解贡献更大（10.9 个点），胸部数据上区域视觉分解贡献更大（10.5 个点）。</p>
+<p>所以呢：<strong>这两级分解不依赖医学问答预训练。</strong> 它们改的是任务的监督结构，不是模型的知识，因此可以嫁接到任何视觉语言模型上。这条结论的实践价值比主表更高。</p>
+<h4>与前作同表比较</h4>
+<p>胸部数据上与 11 个已发表方法同表比较。完整 DeCAD 的宏平均 F1 为 52.1%、精度 55.6%、召回 54.2%，比最强前作高 10.3 个点。文本指标也最高：METEOR 26.3、BLEU-4 27.1，分别超过次优 1.5 与 2.8 个点。</p>
+<p>但临床指标全部落后：RaTEScore 66.5 低于前作最好的 66.9，GREEN 42.0 低于 42.2，RadGraph 23.6 低于 25.7。作者自己的措辞是「保持竞争力」，而不是「领先」。</p>
+<figure class="fig"><img src="images/page_007_fig_table_4_review.png" alt="表 4 与前作对比" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Table 4。与 11 个方法的报告生成对比；诊断与文本两族最高，临床三指标均非最高。</figcaption></figure>
+<p>这个分裂值得记住：<strong>诊断召回上去了，报告的结构化质量并没有同步上去。</strong> 一个可能的原因是分解后的报告由多段区域描述拼成，段间衔接与整体叙述被牺牲，而 RadGraph 与 GREEN 恰好对这类结构敏感。</p>
+<h4>定性：从零到四</h4>
+<figure class="fig"><img src="images/page_029_fig_figure_8_review.png" alt="图 8 定性对比" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Fig 8。同一例六个阳性发现，三个模型在三种设置下的恢复数量。</figcaption></figure>
+<p>同一份参考报告含六个阳性发现。直接报告阶段，三个模型都只恢复零个：写出来的文本流畅，但六个发现一个没提。报告适配之后，MedGemma 恢复一个、HuluMed 两个、Lingshu 仍是零个。加上诊断与文本分解后变成两个、四个、三个。</p>
+<p>所以呢：微调不是稳定有效的补救，它对某些模型几乎无效；而分解的作用在定性层面也能看到，不只是均值。</p>
+<p>数字到这里已经齐了。缺的是解释：为什么诊断前置能让召回跳起来，以及这些增益在什么条件下会消失。</p>
+<h3 class="note-sec">深度分析</h3>
+<p>结果表只回答了「涨了多少」，没回答「为什么涨」和「这个涨法有多可信」。这一节按三段走：先给机制证据，再给成立条件，最后逐条检验替代解释。</p>
+<h4>机制：诊断段把注意力拉回图像</h4>
+<figure class="fig"><img src="images/page_009_fig_figure_3_review.png" alt="图 3 注意力与召回" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Fig 3。① 生成各阶段分配给 CT 视觉词元的注意力份额；② 生成前缀中参考阳性发现的微平均召回；③ 不同监督覆盖率下的报告质量。</figcaption></figure>
+<p>作者用教师强制让模型走自己的输出轨迹，逐位置统计倒数第二层解码器对视觉词元的注意力份额。诊断段的均值为 14.4%，报告适配只有 5.0%；到了描述段，两者回落到相近水平。</p>
+<p>对应的召回曲线更直观：诊断段结束时微平均召回已达 48.1%（对照 22.2%），随后的报告段保持在 47.3%（对照仍是 22.2%）。<strong>注意力提升与召回提升发生在同一段，且这份清单被带进了后续报告。</strong></p>
+<h4>受控消融：视觉分解为什么有时有效</h4>
+<figure class="fig"><img src="images/page_007_fig_table_3_review.png" alt="表 3 无医学问答预训练的分解消融" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Table 3。同一标准模型上，编码器对齐方式与三级分解的 6 组组合。</figcaption></figure>
+<p>这张表是全文因果链条最结实的一环。上四行是区域级对齐的编码器，三级递进：15.9、39.0、41.6、52.1。下两行换成整图对齐的编码器，加视觉分解后从 46.9 掉到 46.0，腹部数据上从 33.6 掉到 30.9。</p>
+<p>所以呢：<strong>视觉分解不是「加了就好」，它要求视觉词元本身已经带有区域语义。</strong> 整图对齐的编码器把整卷压成全局表示，强行只给它一块区域的词元，等于拿走了它依赖的上下文，于是净效应为负。</p>
+<p>这条对照同时解释了为什么现成模型上视觉分解无效：那些模型的编码器不是按区域对齐训练的，区域词元与区域文本之间没有建立对应关系。</p>
+<h4>监督覆盖：精度先饱和，召回靠覆盖</h4>
+<figure class="fig"><img src="images/page_027_fig_table_14_review.png" alt="表 14 监督覆盖率消融" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Table 14。整图报告生成下，不同比例训练样本带诊断监督时的微平均与宏平均指标。</figcaption></figure>
+<p>二值化的「正常或异常」评估几乎没有用：微平均 F1 为 29.6，整图基线为 29.7，宏平均更是从 15.9 掉到 13.9。把多样发现压成一个判断，等于没有告诉模型要找什么。</p>
+<p>疾病级监督一进来就不一样：只覆盖三分之一训练样本，微平均精度就从 44.9 升到 53.7。继续加覆盖到三分之二与全量，精度停在 53.7 与 52.4，而召回从 31.3 一路升到 37.5、47.3。</p>
+<p>所以呢：<strong>精度收益在第一次引入疾病级监督时就基本拿完，召回收益才随覆盖率上升。</strong> 这给了一个明确的工程取舍：标注预算有限时，先保证每个病例都有诊断监督，再考虑扩大覆盖比例。</p>
+<h4>生成式自诊断与外部分类器</h4>
+<figure class="fig"><img src="images/page_025_fig_table_10_review.png" alt="表 10 诊断引导方式对比" loading="lazy" onclick="openLightbox(this)"><figcaption>论文原图编号：Table 10。外部分类器引导与自回归自诊断在同一编码器、同一数据上的对比。</figcaption></figure>
+<p>两条路线的分工很清楚。线性探针分类器的 F1 是 53.1%、精度 43.5%、召回 74.9%；把它的预测当提示喂给报告模型，得到 50.7% 的宏平均 F1、精度 44.8%、召回 67.9%。自回归自诊断则是 52.1%、55.6%、54.2%。</p>
+<p>所以呢：这是精度与召回的交换，不是全面占优。分类器引导多找回 13.7 个点的召回，自诊断多出 10.8 个点的精度。作者自己在附录里写明这不构成自回归自诊断普遍更优，这句限定值得保留。</p>
+<h4>只给疾病清单能补多少</h4>
+<p>在不微调任何权重的情况下，把与问答相同的疾病清单作为提示交给模型，五个模型的分数都会上涨：CT-CHAT 从 17.8 到 27.2，HuluMed 从 21.3 到 36.1。</p>
+<p>这条对照很关键。它没有改变任何参数就补上了大半个落差，说明落差里有一部分只是模型没被告知要找什么。</p>
+<p>但它补不满：诊断分解在五个模型上仍然全面更高，CT-CHAT 为 30.7 对 27.2，HuluMed 为 45.0 对 36.1。<strong>所以告知要找什么，与训练它先说出来，并不是同一件事。</strong></p>
+<h4>最强的替代解释：指标是不是被词表抬高的</h4>
+<p>如果 DeCAD 的增益主要来自报告里出现了评估器认识的疾病名，那它就不是诊断能力的提升，而是表述风格的迁移。这个解释值得认真对待，因为诊断目标本来就是用同一套规范化词表从参考报告里抽出来的。</p>
+<p>论文给出的部分回应是精度也在涨：诊断分解把宏平均精度从 37.6 拉到 43.6（三分之一覆盖时）。如果只是把疾病名塞进报告，精度应该下降而不是上升。</p>
+<p>另一部分回应在表 3：同一套词表、同一套目标下，视觉分解的开关能造成 10.5 个点的差异，说明表示侧确实在起作用。</p>
+<p>但最能分离两者的对照缺失了：没有「生成诊断评估但不把它作为报告条件」的实验，也没有「把评估与图像随机配对」的实验。<strong>在这两个对照补上之前，词表对齐与真实诊断增益无法彻底分开。</strong> 我的判断是前者贡献了一部分，后者也贡献了一部分，论文没有给出配比。</p>
+<h4>为什么常数策略能拿到 31.0</h4>
+<p>前面那个不看图像的常数策略能拿到 31.0 的宏平均 F1，说明这套度量本身有一块地板。原因是标签极不均衡：十八个类别里阴性占多数，一律答是会拿到很高的召回与很低的精度，宏平均 F1 仍有不小的底数。</p>
+<p>打乱病人配对的对照给出另一半答案。把 CT 换成别的病人的，宏平均 AUC 从 69.7、70.1、64.5、80.9、82.3 掉到 51.4、53.2、51.4、51.9、51.8，接近随机；F1 也全部下降。</p>
+<p>两条对照合起来说明：<strong>问答的排序能力几乎全部来自图像，但它的 F1 水平有一块与图像无关的地板。</strong> AUC 衡量排序，F1 衡量固定阈值下的决策；一个排序很强但阈值偏置的模型，会在 F1 上被高估。</p>
+<p>所以用 F1 度量诊断能力，天然会把爱答是算成诊断得对。这不仅影响落差的大小，也影响对 DeCAD 增益的解读，因为它的报告指标同样是 F1。</p>
+<p>还有一处混淆要交代。区域级预训练比整图预训练多了一个器官分割分支，这既是「对齐更好」，也是「监督更多」。表 3 的横切对照没有把两者分开，因此区域视觉分解的收益到底来自对齐还是来自额外监督，论文没有答案。</p>
+<h4>证据不能说明什么</h4>
+<p>所有实验都在公开数据集上完成，标注是离线专家标注，没有介入临床流程。因此论文能证明基准上报告级诊断指标更高，不能证明放射科医生读这些报告会更少漏诊。</p>
+<p>三个临床指标全面未领先这一点，比作者在正文里的讨论更值得强调：它说明诊断召回的提升可能以报告结构质量为代价，而后者恰恰是临床阅读体验的核心。</p>
+<p>机制讲完、替代解释也过了一遍，剩下的就是把这些边界写成可检查的清单。</p>
+<h3 class="note-sec">局限</h3>
+<p>读到这里可以问：这套结论在什么条件下会失效？分三层答——作者自己承认的、复现视角能看出的、以及原文完全没交代的。</p>
+<h4>作者承认的两条</h4>
+<p>第一，诊断评测被限制在两套数据集已标注的疾病类别内，且依赖 RadBERT 与 ModernBERT 做报告侧标注。作者把扩展到更广的临床场景与引入专家评估列为未来工作。</p>
+<p>第二，本体只有有无，没有严重度、位置、尺寸、与既往比较。一份报告里「结节从 8 毫米长到 11 毫米」这类信息完全不在指标内。</p>
+<h4>复现视角的补充</h4>
+<ul><li><strong>单次运行，无方差。</strong> 全文所有数字都未说明随机种子、重复次数或置信区间。表里 0.1 到 0.5 个点的差异（例如区域视觉分解的增益）无法判断是否超出噪声。</li><li><strong>训练预算不对等。</strong> 五个模型的问答分数来自官方检查点零样本推理，报告侧却包含微调后的 DeCAD。没有同等微调预算下的问答对照，落差的绝对大小混合了任务差异与训练差异。</li><li><strong>区域视觉分解只在自建模型上有效。</strong> 对现成模型它是负结果（负 1.5 到正 0.6）。把它当作方法的一部分宣传会高估普适性。</li><li><strong>腹部的当前最优主张没有同表对照。</strong> 表 4 只有胸部数据，腹部数据上 39.4% 只与自己的消融比过。</li><li><strong>不建模层间连续性。</strong> 整卷词元或逐切片处理都没有显式建模相邻层的关系，对体积测量类结论没有支撑。</li></ul>
+<h4>论文未说明的空白</h4>
+<ul><li>论文未说明代码与模型权重是否公开，也没有给出评估脚本，复现只能靠附录里的提示词与超参。</li><li>论文未说明标准模型为什么选 4B 的语言模型，也没有给出更大或更小语言模型的对照。</li><li>论文未说明诊断评估文本的长度上限与截断策略，而评估段长度会直接影响后续报告可用的上下文预算。</li><li>论文未说明区域描述拼装成完整报告时的顺序规则与去重方式，这直接决定结构化指标的高低。</li><li>论文未说明病种清单提示的具体措辞与位置，只说用的是与问答相同的清单。</li><li>论文未说明 Merlin 模型为何没有问答数字，因而腹部数据上的落差只由两个模型支撑。</li><li>论文未说明区域划分是如何选定的，也没有做划分粒度消融。</li><li>论文未说明诊断分解的增益在训练数据更少时是否仍成立，没有做训练集规模扫描。</li></ul>
+<h3 class="note-sec">我的笔记</h3>
+<p>记四件能直接动手的事：复现清单、工程要点、可延伸的实验，以及读完之后对这篇论文的判断。</p>
+<h4>复现清单</h4>
+<ul><li>数据侧：先固定疾病本体与区域划分，再用一个强语言模型从参考报告抽阳性发现并归一化；抽取规则要显式排除否定与不确定表述。</li><li>训练侧：三级分解按诊断、区域文本、区域视觉顺序逐个打开，每开一级只改一处，便于归因。</li><li>评估侧：诊断指标必须同时报宏平均与微平均（本文宏平均 52.1、微平均 57.6），并固定抽取器版本。</li><li>对照侧：至少补三个对照——生成评估但不作为条件、评估与图像随机配对、同等预算下的问答。</li></ul>
+<h4>工程要点</h4>
+<ul><li>诊断段输出是纯文本清单，推理时多花一段解码；若延迟敏感，把评估段限制在疾病名列表而不是自然语言。</li><li>区域分解会让推理调用次数变成区域数倍，工程上要按区域批处理，否则吞吐会掉。</li><li>视觉分解的前提是编码器已经把区域语义写进词元；若底座是整图对齐的，先做区域级对比预训练比直接裁词元更划算。</li><li>拼装式报告在结构化与临床指标上吃亏；若下游关心实体关系，需要在拼装后加一步全局重写。</li></ul>
+<h4>可延伸的实验</h4>
+<ul><li>用同一套分解训练一个问答版本，看落差在同等训练预算下还剩多少。</li><li>把诊断评估分为训练监督与推理条件两个开关，做二乘二消融，直接分离词表对齐与真实增益。</li><li>把区域划分从固定解剖区换成数据驱动聚类，检验粒度对弥漫性病变的影响。</li><li>在评估端换成不依赖词表的指标（大模型裁判或专家盲评），检验主结论是否稳定。</li><li>把诊断段输出长度作为超参扫描，看精度与召回曲线是否随长度移动。</li></ul>
+<h4>判断</h4>
+<p>这篇论文真正的贡献不是又一个报告生成的最优分数，而是把一个模糊的抱怨拆成了一个可测量的任务差异，并证明这个差异可以被监督结构而不是模型规模补上。三级分解里前两级几乎零成本，任何做医学报告生成的团队都能直接试。</p>
+<p>需要警惕的是叙述强度。摘要说五个模型一致存在落差，但附录的常数基线显示其中两个模型的落差可能只是肯定倾向；摘要说两个数据集上都最优，但腹部数据没有同表对照；正文说分解显著提升，但三个临床指标都没超过前作。这些不是造假，而是选择性强调。</p>
+<p>我的判断是：<strong>落差的存在成立，落差的大小被高估；分解有效成立，为什么有效还没有被完全分离。</strong> 这篇论文最值得带走的是它的实验设计——同批样本、同标签、换任务形式的对齐测量——而不是它的具体分数。</p>
+<h3 class="note-sec">引用</h3>
+<ul><li>Wang Z, Chang W, Cao W, Tang F, Shi B, Yuan R, Xia Y, Zhang J. Decompose and Describe: Narrowing the Diagnosis-to-Report Gap in 3D CT Report Generation. arXiv:2611.30458, 2026. https://arxiv.org/abs/2611.30458</li><li>Hamamci I E, Er S, Wang C, et al. Generalist foundation models from a multimodal dataset for 3D computed tomography. Nature Biomedical Engineering, 2026b.</li><li>Blankemeier L, Kumar A, Cohen J P, et al. Merlin: a computed tomography vision-language foundation model and dataset. Nature, 652(8112):1318-1328, 2026.</li><li>Chen Z, Bie Y, Jin H, Chen H. Large language model with region-guided referring and grounding for CT report generation. IEEE Transactions on Medical Imaging, 44(8):3139-3150, 2025a.</li><li>Chen Z, Luo L, Bie Y, Chen H. Dia-LLaMA: Towards large language model-driven CT report generation. MICCAI, 2025b.</li><li>Liang R, Ma Y, Xing Y, et al. Beyond the embedding bottleneck: Adaptive retrieval-augmented 3D CT report generation. arXiv:2603.15822, 2026.</li><li>Yan A, McAuley J, Lu X, et al. RadBERT: adapting transformer-based language models to radiology. Radiology: Artificial Intelligence, 4(4):e210258, 2022.</li><li>Warner B, Chaffin A, Clavié B, et al. Smarter, better, faster, longer: a modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference. ACL, 2025.</li><li>Yang A, Li A, Yang B, et al. Qwen3 technical report. arXiv:2505.09388, 2025.</li><li>Zhao W, Wu C, Zhang X, et al. RaTEScore: a metric for radiology report generation. EMNLP, 2024.</li><li>Ostmeier S, Xu J, Chen Z, et al. GREEN: generative radiology report evaluation and error notation. EMNLP Findings, 2024.</li></ul></div></section></div><footer>由 DeepPaperNote 生成 | 2026-12-08</footer>
 <div id="lb"><img alt=""></div><script>
 function openLightbox(el){var b=document.getElementById('lb');b.querySelector('img').src=el.src;b.style.display='flex'}
 document.getElementById('lb').onclick=function(){this.style.display='none'};
